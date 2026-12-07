@@ -1,0 +1,22 @@
+/* treatwish. brand tokens as CSS custom properties (mirrors src/index.ts). */
+:root {
+  color-scheme: light dark;
+  --tw-plum: #5B0D57;
+  --tw-cream: #FCF6EC;
+  --tw-peach: #F7C6B8;
+  --tw-gold: #D4AF6A;
+  --tw-charcoal: #2B2B2B;
+
+  --c-bg: light-dark(#FCF6EC, #1C0A1B);
+  --c-ink: light-dark(#2B2B2B, #FCF6EC);
+  --c-muted: light-dark(#5E5559, #D8C8CE);
+  --c-accent: light-dark(#5B0D57, #F7C6B8);
+  --c-soft: light-dark(#F9E1D8, #2B1029);
+  --c-panel: light-dark(#FFFFFF, #26102A);
+  --c-line: light-dark(#EADFCF, #3E2140);
+  --c-button: light-dark(#5B0D57, #F7C6B8);
+  --c-button-ink: light-dark(#FCF6EC, #3A0837);
+  --c-error: light-dark(#A3123A, #FFB4C2);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
