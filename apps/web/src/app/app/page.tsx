@@ -8,7 +8,7 @@ export default function AppPage() {
   return (
     <>
       <PageHero eyebrow="The app" title="Your membership, in your pocket.">
-        The treatwish. app for iPhone and Android is where you’ll use your benefits day to day. It’s on its way.
+        The treatwish. app for iPhone and Android is where you’ll use your benefits day to day. Sign in with the same account you use on the website.
       </PageHero>
       <section className="band">
         <div className="wrap grid items-center gap-10 lg:grid-cols-2">
@@ -18,10 +18,10 @@ export default function AppPage() {
             <li><b className="block text-ink">Gift cards and cashback</b>See what you’ve saved and what’s coming back to you.</li>
             <li><b className="block text-ink">One account</b>Sign in with the same details you use on the website.</li>
           </ul>
-          <MemberCardStage label="The treatwish. digital member card" />
+          <MemberCardStage label="The treatwish. digital member card" photo="app" />
         </div>
       </section>
-      <CtaBand body="Join the waiting list and we’ll tell you when the app is ready to download." />
+      <CtaBand body="Join on the website, then download the app and sign in. App Store and Google Play links will appear here when the app is published." />
     </>
   );
 }

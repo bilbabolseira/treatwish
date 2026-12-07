@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
-import { WaitlistForm } from "@/components/WaitlistForm";
+import { redirect } from "next/navigation";
+import { hasAccess } from "@treatwish/core";
+import { SignUpForm } from "@/components/forms";
+import { JoinShell, OrderSummary } from "@/components/JoinShell";
+import { PRICE } from "@/components/sections";
+import { currentMember } from "@/lib/server/auth";
 
-export const metadata: Metadata = { title: "Join the waiting list", description: "Join the treatwish. waiting list. No payment, no commitment." };
+export const metadata: Metadata = { title: "Join the club", description: `Join treatwish. for ${PRICE} a month. No contract, cancel online anytime.` };
 
-export default function Join() {
+export default async function Join() {
+  const m = await currentMember();
+  if (m) redirect(hasAccess(m.membership) ? "/account" : "/join/checkout");
   return (
-    <section className="band bg-plum text-cream">
-      <div className="wrap grid gap-9 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
-        <div className="lg:sticky lg:top-[110px]">
-          <h1 className="text-cream">Be the first to know.</h1>
-          <p className="lead mt-4 text-[#EAD7DF]">
-            Join the waiting list and we’ll let you know when treatwish. opens. No payment, no commitment, and you can leave the list whenever you like.
-          </p>
-        </div>
-        <WaitlistForm />
-      </div>
-    </section>
+    <JoinShell
+      step={1}
+      title="Join the club."
+      intro="Create your account. It takes a minute, and you can cancel online whenever you like."
+      aside={<OrderSummary price={PRICE} lines={["VAT included, billed monthly", "No contract, cancel anytime", "Benefits from day one"]} />}
+    >
+      <SignUpForm />
+    </JoinShell>
   );
 }

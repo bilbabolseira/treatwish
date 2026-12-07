@@ -5,10 +5,11 @@ import "@fontsource-variable/playfair-display/wght-italic.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { siteUrl } from "@/lib/config";
+import { siteUrl, testMode } from "@/lib/config";
+import { currentMember } from "@/lib/server/auth";
 
 const description =
-  "treatwish. is a membership club coming soon to Great Britain. Everyday benefits. Extraordinary rewards.";
+  "treatwish. is a membership club for Great Britain: everyday savings, gift cards, cashback and extraordinary rewards for £11.90 a month.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,14 +28,20 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const signedIn = Boolean(await currentMember().catch(() => null));
   return (
     <html lang="en-GB">
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-plum focus:px-5 focus:py-3 focus:text-cream">
           Skip to content
         </a>
-        <Header />
+        {testMode && (
+          <p className="bg-charcoal px-4 py-2 text-center text-[13px] font-medium text-cream">
+            Test mode: no real payments are taken and no prize draws are open.
+          </p>
+        )}
+        <Header signedIn={signedIn} />
         <main id="main">{children}</main>
         <Footer />
       </body>

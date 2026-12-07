@@ -5,27 +5,27 @@ export const metadata: Metadata = { title: "About us", description: "Why we’re
 
 const VALUES = [
   ["Worth it every month", "Membership has to earn its place in your budget through everyday benefits, not through the hope of a win."],
-  ["Honest by default", "We only name partners, offers and prizes once they’re real and agreed. No made-up winners or reviews."],
+  ["Honest by default", "We only show partners, offers and prizes that are real and agreed. No made-up winners or reviews."],
   ["Easy to leave", "If treatwish. stops being right for you, you can cancel online without a fuss."],
-  ["Fair rewards", "Every prize draw will have published rules and a genuine free way to enter."],
+  ["Fair rewards", "Every prize draw has published rules and a genuine free way to enter."],
 ];
 
 export default function About() {
   return (
     <>
-      <PageHero eyebrow="About us" title="A little more from everyday life.">
-        treatwish. is a membership club we’re building for people across England, Scotland and Wales.
+      <PageHero eyebrow="About us" title="Why we started treatwish." photo="about">
+        A membership club for people across England, Scotland and Wales.
       </PageHero>
       <section className="band">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <h2>Why we’re building it</h2>
+          <h2>Our idea</h2>
           <div className="grid gap-5 text-[17px] text-muted">
             <p>
               Everyday costs add up. We think a good membership should give something back on the things people already buy, and make it simple
               to see what you get for your money.
             </p>
             <p>
-              So we’re putting together one monthly membership: everyday savings, gift cards and cashback, and later, the chance of something
+              So we built one monthly membership: everyday savings, gift cards and cashback, and the chance of something
               extraordinary through transparent prize draws.
             </p>
           </div>

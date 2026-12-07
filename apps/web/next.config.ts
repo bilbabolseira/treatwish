@@ -11,7 +11,7 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@treatwish/core", "@treatwish/tokens"],
+  transpilePackages: ["@treatwish/core", "@treatwish/tokens", "@treatwish/payments"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,13 +1,10 @@
-import { parseSiteMode } from "@treatwish/core";
+import { parseFlags } from "@treatwish/core";
 
-export const siteMode = parseSiteMode(process.env.NEXT_PUBLIC_SITE_MODE);
+export const flags = parseFlags(process.env);
+export const testMode = flags.paymentsMode === "sandbox";
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
-/** Main call to action. Until membership opens it always leads to the waiting list. */
-export const primaryCta =
-  siteMode === "open"
-    ? { href: "/join", label: "Become a member" }
-    : { href: "/join", label: "Join the waiting list" };
+export const primaryCta = { href: "/join", label: "Join the club" } as const;
 
 export const nav = [
   { href: "/how-it-works", label: "How it works" },

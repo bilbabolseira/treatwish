@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { company, slogan } from "@/lib/brand";
-import { siteMode } from "@/lib/config";
+import { testMode } from "@/lib/config";
 import { LogoLink } from "./Logo";
 
 const columns = [
   { title: "The club", links: [["How it works", "/how-it-works"], ["Benefits", "/benefits"], ["Membership", "/membership"], ["Rewards", "/rewards"], ["The app", "/app"]] },
-  { title: "Company", links: [["About us", "/about"], ["Contact", "/contact"], ["FAQs", "/faq"]] },
-  { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy Policy", "/legal/privacy"], ["Cookie Policy", "/legal/cookies"]] },
+  { title: "Company", links: [["About us", "/about"], ["Contact", "/contact"], ["FAQs", "/faq"], ["My account", "/account"]] },
+  { title: "Legal", links: [["Membership Terms", "/legal/terms"], ["Privacy Policy", "/legal/privacy"], ["Cookie Policy", "/legal/cookies"]] },
 ] as const;
 
 export function Footer() {
@@ -33,10 +33,9 @@ export function Footer() {
           ))}
         </div>
         <div className="grid gap-3 border-t border-line pt-6 md:col-span-2">
-          {siteMode === "prelaunch" && (
+          {testMode && (
             <p>
-              treatwish. is preparing to launch in Great Britain. Membership is not yet available, no payments are taken
-              and no prize draws are running. Benefits and promotions are subject to confirmation.
+              This site is running in test mode: payments use a test processor and no money is taken. Prize draws are not open.
             </p>
           )}
           <p>

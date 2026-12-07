@@ -14,10 +14,12 @@
     "@fontsource-variable/montserrat": "5.3.1",
     "@fontsource-variable/playfair-display": "5.3.1",
     "@treatwish/core": "workspace:*",
+    "@treatwish/payments": "workspace:*",
     "@treatwish/tokens": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

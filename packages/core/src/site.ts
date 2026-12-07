@@ -1,9 +1,21 @@
 /**
- * prelaunch: calls to action collect waiting-list sign-ups, nothing can be bought.
- * open: membership can be bought (requires payments approved for live use).
+ * Runtime switches. Everything defaults to the safe setting.
+ * - payments "sandbox": the full join/subscribe/cancel flow works against a fake processor; nobody is charged.
+ * - payments "live": only honoured when PAYMENTS_LIVE_APPROVED=true and a real processor adapter is configured.
+ * - draws: prize draws stay closed until legal approval.
  */
-export type SiteMode = "prelaunch" | "open";
+export type PaymentsMode = "sandbox" | "live";
 
-export function parseSiteMode(value: string | undefined): SiteMode {
-  return value === "open" ? "open" : "prelaunch";
+export interface SiteFlags {
+  paymentsMode: PaymentsMode;
+  drawsEnabled: boolean;
+}
+
+export function parseFlags(env: Record<string, string | undefined>): SiteFlags {
+  const wantsLive = env.PAYMENTS_MODE === "live";
+  const approved = env.PAYMENTS_LIVE_APPROVED === "true";
+  return {
+    paymentsMode: wantsLive && approved ? "live" : "sandbox",
+    drawsEnabled: env.DRAWS_ENABLED === "true" && env.DRAWS_LEGAL_APPROVED === "true",
+  };
 }

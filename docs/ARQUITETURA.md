@@ -1,6 +1,6 @@
 # treatwish. — Plano do produto real (site + app)
 
-Status: **proposta para aprovação da Bibi** · 7 dez 2026
+Status: **aprovado** · 7 dez 2026 · Atualizado: site final sem lista de espera, pagamentos em sandbox (ver `GO-LIVE.md`)
 Complementa o `PLANO.md` (fases de negócio). Aqui fica o plano técnico.
 
 ---
@@ -69,7 +69,7 @@ interface PaymentProvider {
 - **Agora:** `SandboxProvider`, um processador falso que simula aprovação, recusa, 3-D Secure e falha de renovação. O fluxo inteiro (assinar → ativo → renovar → falhar → cancelar) funciona e é testado **sem cobrar ninguém**.
 - **Depois:** um adaptador por processador (`CashflowsProvider`, `DnaProvider`, `AcquiredProvider`). Trocar = mudar uma variável de ambiente.
 - **Página hospedada pelo processador**: os dados do cartão nunca passam pelo nosso servidor. Isso mantém o PCI DSS no nível mais simples (SAQ A).
-- **Trava de segurança:** `PAYMENTS_MODE=sandbox` por padrão. O modo `live` só liga se todas as chaves reais existirem **e** uma flag de aprovação estiver marcada. Sem isso, o site mostra "Join the waiting list" no lugar de "Subscribe".
+- **Trava de segurança:** `PAYMENTS_MODE=sandbox` por padrão. O modo `live` só liga com `PAYMENTS_LIVE_APPROVED=true` **e** um adaptador real pronto. Em sandbox o site inteiro funciona (cadastro, pagamento, conta, cancelamento), com um aviso "Test mode" no topo. Sorteios: `DRAWS_ENABLED` + `DRAWS_LEGAL_APPROVED`.
 - Todo evento do processador fica gravado (`payment_events`), com proteção contra evento duplicado.
 
 ### Checklist antes de cobrar de verdade

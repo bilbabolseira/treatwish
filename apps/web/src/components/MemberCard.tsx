@@ -1,11 +1,19 @@
 import { Star } from "./icons";
 import { Wordmark } from "./Logo";
+import { Photo, photoExists } from "./Photo";
+import type { PhotoKey } from "@/content/photos";
 
-/** Hero illustration: a berry plum member card on a blush arc, lit by gold stars. */
-export function MemberCardStage({ label = "A berry plum treatwish. membership card" }: { label?: string }) {
+/** Hero picture: a lifestyle photo (or the blush stage) with the berry plum member card resting on it. */
+export function MemberCardStage({ label = "A berry plum treatwish. membership card", photo }: { label?: string; photo?: PhotoKey }) {
+  const hasPhoto = photo ? photoExists(photo) : false;
   return (
-    <div className="stage" role="img" aria-label={label}>
-      <div className="member-card">
+    <div className={`stage ${hasPhoto ? "stage-photo" : ""}`} role="img" aria-label={label}>
+      {photo && hasPhoto && (
+        <div className="absolute inset-0">
+          <Photo name={photo} priority />
+        </div>
+      )}
+      <div className={`member-card ${hasPhoto ? "member-card-corner" : ""}`}>
         <Wordmark />
         <span className="member">MEMBER</span>
       </div>
