@@ -9,7 +9,7 @@ import { siteUrl, testMode } from "@/lib/config";
 import { currentMember } from "@/lib/server/auth";
 
 const description =
-  "treatwish. is a membership club for Great Britain: everyday savings, gift cards, cashback and extraordinary rewards for £11.90 a month.";
+  "treatwish. is a membership club for Great Britain: everyday savings, gift cards, cashback and life-changing prize draws. Join free; memberships from £11.90 a month.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

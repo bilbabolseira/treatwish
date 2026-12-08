@@ -16,7 +16,7 @@ export default function Home() {
             <p className="mb-[18px] font-serif text-[clamp(19px,2.4vw,24px)] font-medium italic text-accent">{slogan}</p>
             <h1 className="mb-[18px]">A little more from everyday life.</h1>
             <p className="lead mb-7">
-              Everyday savings, gift cards, cashback and the chance of something extraordinary. One simple membership for {PRICE} a month.
+              Everyday savings, gift cards, cashback and the chance of something extraordinary. Join free, or choose a membership from {PRICE} a month.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link href={primaryCta.href} className="btn">{primaryCta.label}</Link>

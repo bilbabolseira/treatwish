@@ -18,8 +18,15 @@ export const signUpSchema = z
     email: z.string().trim().toLowerCase().max(254).email({ message: "Please enter a valid email address." }),
     password: z.string().min(MIN_PASSWORD, `Please use at least ${MIN_PASSWORD} characters.`).max(200),
     dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Please enter your date of birth."),
+    phone: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/[\s()-]/g, "").replace(/^\+44/, "0").replace(/^0044/, "0"))
+      .refine((v) => /^07\d{9}$/.test(v), "Please enter a UK mobile number, like 07700 900123."),
     nation: z.enum(ELIGIBLE_NATIONS, { message: "Membership is open to people living in England, Scotland or Wales." }),
-    marketing: z.boolean().default(false),
+    /** Separate, optional, unticked by default (UK GDPR / PECR). */
+    marketingEmail: z.boolean().default(false),
+    marketingSms: z.boolean().default(false),
   })
   .refine((v) => ageOn(v.dateOfBirth, new Date()) >= MIN_AGE, { message: "You need to be 18 or over to join.", path: ["dateOfBirth"] });
 

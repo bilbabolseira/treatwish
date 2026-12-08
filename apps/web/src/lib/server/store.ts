@@ -8,7 +8,11 @@ export interface Member {
   lastName: string;
   dateOfBirth: string;
   nation: string;
-  marketing: boolean;
+  phone: string;
+  /** Separate opt-ins, each recorded with the time given (UK GDPR / PECR). */
+  marketingEmail: boolean;
+  marketingSms: boolean;
+  marketingConsentAt: string | null;
   passwordHash: string;
   createdAt: string;
   membership: Membership;
@@ -42,12 +46,13 @@ export interface Entry {
   ticketNumber: number;
   memberId: string | null;
   orderId: string | null;
-  source: "paid" | "postal";
+  /** paid: bought; free: free entry online; postal: free entry by post; plan: included in a membership. */
+  source: "paid" | "free" | "postal" | "plan";
   createdAt: string;
 }
 
 type NewMember = Omit<Member, "id" | "createdAt" | "membership" | "termsVersion">;
-type MemberPatch = Partial<Pick<Member, "membership" | "termsVersion" | "marketing">>;
+type MemberPatch = Partial<Pick<Member, "membership" | "termsVersion" | "marketingEmail" | "marketingSms">>;
 
 /** Persistence for members, memberships and payments. Phase B adds a Supabase (Postgres) implementation. */
 export interface Store {
@@ -66,6 +71,8 @@ export interface Store {
   fulfilOrder(id: string, paidAt: string, reference: string): Promise<Entry[]>;
   failOrder(id: string): Promise<void>;
   countEntries(drawSlug: string): Promise<number>;
+  /** Adds entries that don't come from an order (free, postal, plan), numbered in the same sequence. */
+  addEntries(drawSlug: string, memberId: string, quantity: number, source: "free" | "postal" | "plan"): Promise<Entry[]>;
   listEntries(filter: { memberId?: string; drawSlug?: string; orderId?: string }): Promise<Entry[]>;
 }
 
@@ -137,6 +144,13 @@ class MemoryStore implements Store {
   async failOrder(id: string) {
     const o = this.orders.get(id);
     if (o && o.status === "pending") this.orders.set(id, { ...o, status: "failed" });
+  }
+  async addEntries(drawSlug: string, memberId: string, quantity: number, source: "free" | "postal" | "plan") {
+    let next = (await this.countEntries(drawSlug)) + 1;
+    const at = new Date().toISOString();
+    const created: Entry[] = Array.from({ length: quantity }, () => ({ drawSlug, ticketNumber: next++, memberId, orderId: null, source, createdAt: at }));
+    this.entries.push(...created);
+    return created;
   }
   async countEntries(drawSlug: string) {
     return this.entries.filter((e) => e.drawSlug === drawSlug).length;

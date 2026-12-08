@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
 import { FAQS } from "@/content/faq";
-import { CtaBand, FaqList, PageHero, PRICE, PriceCard } from "@/components/sections";
+import { CtaBand, FaqList, PageHero, PRICE } from "@/components/sections";
+import { PlanCards, PlansSmallPrint } from "@/components/plans";
+import { primaryCta } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Membership", description: `One treatwish. membership at ${PRICE} a month, VAT included. No hidden fees. Cancel online.` };
+export const metadata: Metadata = { title: "Membership", description: `Join treatwish. free, or choose Essential, Plus or Premium from ${PRICE} a month, VAT included. Cancel online.` };
 
 export default function Membership() {
   return (
     <>
-      <PageHero eyebrow="Membership" title="One plan. Every benefit." photo="membership">
-        {PRICE} a month, VAT included. No tiers to compare, no hidden fees and no contract.
+      <PageHero eyebrow="Membership" title="Join free. Upgrade for more." photo="membership">
+        Start with a free account, then choose the membership that suits you, from {PRICE} a month. VAT included, no contract, cancel online.
       </PageHero>
       <section className="band">
-        <div className="wrap grid items-start gap-10 lg:grid-cols-2">
-          <div className="grid gap-6">
-            <h2>Worth it every month</h2>
-            <p className="lead">Membership is designed to pay its way through everyday benefits alone. Prize draws are a bonus, never the reason to join.</p>
-            <ul className="grid gap-4 text-muted">
-              <li><b className="block text-ink">Monthly, not annual</b>You’re billed once a month, on the day you joined.</li>
-              <li><b className="block text-ink">Cancel online</b>From My account, in a couple of taps. No phone calls, no forms.</li>
-              <li><b className="block text-ink">Keep what you’ve paid for</b>If you cancel, your benefits carry on until the end of that month.</li>
-            </ul>
+        <div className="wrap">
+          <h2>Choose your membership</h2>
+          <p className="lead mt-3">Every membership includes all member benefits. Plus and Premium also put tickets into the draws for you, every week.</p>
+          <div className="mt-10">
+            <PlanCards href={(p) => `/join?plan=${p.id}`} free={{ href: primaryCta.href, label: "Join free" }} />
           </div>
-          <PriceCard />
+          <PlansSmallPrint />
+          <ul className="mt-12 grid gap-6 text-muted md:grid-cols-3">
+            <li><b className="block text-ink">Monthly, not annual</b>You’re billed once a month, on the day you joined.</li>
+            <li><b className="block text-ink">Cancel online</b>From My account, in a couple of taps. No phone calls, no forms.</li>
+            <li><b className="block text-ink">Keep what you’ve paid for</b>If you cancel, your benefits and included tickets carry on until the end of that month.</li>
+          </ul>
         </div>
       </section>
       <section className="band pt-0">

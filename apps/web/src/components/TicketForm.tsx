@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { formatGBP } from "@treatwish/core";
-import { buyTickets } from "@/lib/server/actions";
+import { buyTickets, claimFreeEntry } from "@/lib/server/actions";
 
 /** Live countdown to a closing time. Renders the server's numbers first, then ticks every second. */
 export function Countdown({ closesAt, compact = false }: { closesAt: string; compact?: boolean }) {
@@ -41,10 +41,12 @@ export function Countdown({ closesAt, compact = false }: { closesAt: string; com
 type Props = {
   slug: string;
   pricePence: number;
-  maxEntries: number;
+  /** Entries in the draw so far (paid, free and included), for the live chance. */
+  entriesSoFar: number;
   maxPerPerson: number;
-  /** Tickets this person can still buy (limit minus what they hold, capped by entries left). */
+  /** Paid tickets this person can still buy. */
   available: number;
+  /** Paid tickets already held. */
   holds: number;
   shortcuts: readonly number[];
   question: { question: string; options: string[] };
@@ -53,9 +55,9 @@ type Props = {
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
 
-export function TicketForm({ slug, pricePence, maxEntries, maxPerPerson, available, holds, shortcuts, question, signedIn }: Props) {
+export function TicketForm({ slug, pricePence, entriesSoFar, maxPerPerson, available, holds, shortcuts, question, signedIn }: Props) {
   const [state, action, pending] = useActionState(buyTickets, undefined);
-  const [qty, setQty] = useState(() => Math.min(Number(state?.values?.quantity) || 3, Math.max(available, 1)));
+  const [qty, setQty] = useState(() => Math.min(Number(state?.values?.quantity) || shortcuts[1] || shortcuts[0] || 1, Math.max(available, 1)));
   const set = (n: number) => setQty(Math.max(1, Math.min(available, n)));
   const total = formatGBP(qty * pricePence);
   const picks = shortcuts.filter((n) => n <= available);
@@ -63,19 +65,19 @@ export function TicketForm({ slug, pricePence, maxEntries, maxPerPerson, availab
   if (available === 0) {
     return (
       <p className="rounded-[18px] border border-line bg-soft px-5 py-4 text-[15px]">
-        You hold {fmt(holds)} {holds === 1 ? "entry" : "entries"}, the maximum of {maxPerPerson} per person for this draw. Good luck!
+        You hold {fmt(holds)} tickets, the maximum of {maxPerPerson} per person for this draw. Good luck!
       </p>
     );
   }
 
   return (
-    <form action={action} className="grid gap-5" noValidate data-ticket-form data-price={pricePence} data-available={available} data-max={maxEntries}>
+    <form action={action} className="grid gap-5" noValidate data-ticket-form data-price={pricePence} data-available={available} data-entries={entriesSoFar}>
       <input type="hidden" name="draw" value={slug} />
       <input type="hidden" name="quantity" value={qty} />
 
       <fieldset>
         <legend className="mb-3 text-[15px] font-semibold">1. How many tickets?</legend>
-        <div className="grid grid-cols-4 gap-2">
+        <div className={`grid gap-2 ${picks.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}>
           {picks.map((n) => (
             <button
               key={n}
@@ -123,7 +125,7 @@ export function TicketForm({ slug, pricePence, maxEntries, maxPerPerson, availab
           <span className="font-serif text-[34px] leading-none font-bold text-accent" data-total>{total}</span>
         </div>
         <p className="mt-2 text-[13px] text-muted">
-          Your odds: at worst <b className="text-ink" data-odds>{fmt(qty)} in {fmt(maxEntries)}</b>, if every entry is taken. Fewer entries means better odds.
+          Your chance right now: <b className="text-ink" data-odds>{fmt(qty)} in {fmt(entriesSoFar + qty)}</b>. It changes as more people enter, until entries close.
         </p>
       </div>
 
@@ -142,6 +144,34 @@ export function TicketForm({ slug, pricePence, maxEntries, maxPerPerson, availab
       <p className="-mt-2 text-center text-[13px] text-muted">
         {signedIn ? "You’ll pay on our payment provider’s secure page." : "You’ll log in or create your account first, then pay securely."}
       </p>
+    </form>
+  );
+}
+
+/** Online free entry: same question, one per person per draw. */
+export function FreeEntryForm({ slug, question, claimed, signedIn }: { slug: string; question: { question: string; options: string[] }; claimed: boolean; signedIn: boolean }) {
+  const [state, action, pending] = useActionState(claimFreeEntry, undefined);
+  if (claimed) return <p className="mt-4 rounded-[14px] bg-soft px-4 py-3 text-sm font-semibold">You’ve claimed your free entry for this draw. Good luck!</p>;
+  return (
+    <form action={action} className="mt-4 grid gap-4 rounded-[18px] bg-soft p-5" noValidate data-free-form>
+      <input type="hidden" name="draw" value={slug} />
+      <p className="font-semibold">{question.question}</p>
+      <div className="grid gap-2 sm:grid-cols-3" key={state?.values?.answer ?? ""}>
+        {question.options.map((o) => (
+          <label key={o} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[12px] border border-line bg-panel px-3 has-[:checked]:border-plum">
+            <input type="radio" name="answer" value={o} defaultChecked={state?.values?.answer === o} className="size-5 accent-plum" />
+            <span className="font-medium">{o}</span>
+          </label>
+        ))}
+      </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="confirm" value="yes" defaultChecked={state?.values?.confirm === "yes"} className="mt-px size-[22px] flex-none accent-plum" />
+        <span>I’m 18 or over, I live in England, Scotland or Wales, and I accept the <a href="/legal/draw-terms" target="_blank">draw terms</a>.</span>
+      </label>
+      <p className="min-h-[1em] text-sm font-medium text-error" role="alert" aria-live="polite">{state?.error}</p>
+      <button className="btn btn-ghost min-h-12 w-full" type="submit" disabled={pending}>
+        {pending ? "Adding your entry…" : signedIn ? "Claim my free entry" : "Create a free account to claim"}
+      </button>
     </form>
   );
 }

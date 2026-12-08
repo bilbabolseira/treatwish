@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { drawState, formatGBP, splitVat, ticketsAvailableTo, TICKET_SHORTCUTS } from "@treatwish/core";
+import { drawState, formatGBP, splitVat, ticketsAvailableTo } from "@treatwish/core";
 import { findDraw } from "@/content/draws";
 import type { PhotoKey } from "@/content/photos";
 import { currentMember } from "@/lib/server/auth";
 import { getStore } from "@/lib/server/store";
 import { Photo } from "@/components/Photo";
 import { Star } from "@/components/icons";
-import { closesOn, EntriesBar, ExampleBadge, FreeEntry, PlayWell } from "@/components/draws";
-import { Countdown, TicketForm } from "@/components/TicketForm";
+import { closesOn, EntriesCounter, ExampleBadge, FreeEntry, PlayWell } from "@/components/draws";
+import { ensurePlanEntries, holdings } from "@/lib/server/entries";
+import { Countdown, FreeEntryForm, TicketForm } from "@/components/TicketForm";
 
 export const dynamic = "force-dynamic";
 
@@ -40,17 +41,19 @@ export default async function DrawPage({ params, searchParams }: Params & { sear
   const { declined } = await searchParams;
   const store = getStore();
   const m = await currentMember();
+  if (m) await ensurePlanEntries(m);
   const sold = await store.countEntries(d.slug);
-  const holds = m ? (await store.listEntries({ memberId: m.id, drawSlug: d.slug })).length : 0;
+  const held = m ? await holdings(m.id, d.slug) : { total: 0, paid: 0, free: 0, plan: 0 };
   const state = drawState(d, sold);
   const vat = splitVat(d.ticketPricePence);
 
   const facts: [string, string][] = [
     ["Ticket price", `${formatGBP(d.ticketPricePence)} (${formatGBP(vat.net)} + ${formatGBP(vat.vat)} VAT)`],
-    ["Maximum entries", fmt(d.maxEntries)],
-    ["Limit per person", `${d.maxPerPerson} entries`],
-    ["Closes", closesOn(d.closesAt)],
-    ["Winner chosen", "At random from all entries, paid and free, after the draw closes"],
+    ["Entries so far", `${fmt(sold)}${d.maxEntries !== undefined ? ` of ${fmt(d.maxEntries)}` : " (no cap)"}`],
+    ["Tickets per person", `Up to ${d.maxPerPerson}, plus 1 free entry`],
+    ["Entries close", closesOn(d.closesAt)],
+    ["Winner drawn", closesOn(d.drawAt)],
+    ["How", "At random from all entries, paid and free"],
   ];
   if (d.cashAlternativePence) facts.splice(1, 0, ["Cash alternative", pounds(d.cashAlternativePence)]);
 
@@ -80,11 +83,17 @@ export default async function DrawPage({ params, searchParams }: Params & { sear
               {state === "open" ? (
                 <>
                   <div className="grid gap-2">
-                    <p className="text-sm font-semibold">Draw closes in</p>
+                    <p className="text-sm font-semibold">Entries close in</p>
                     <Countdown closesAt={d.closesAt} />
-                    <p className="text-[13px] text-muted">{closesOn(d.closesAt)}, UK time</p>
+                    <p className="text-[13px] text-muted">Winner drawn {closesOn(d.drawAt)}, UK time. Entries close an hour before.</p>
                   </div>
-                  <EntriesBar draw={d} sold={sold} />
+                  <EntriesCounter draw={d} sold={sold} />
+                  {held.total > 0 && (
+                    <p className="rounded-[14px] bg-panel px-4 py-3 text-sm">
+                      You’re in this draw with <b>{held.total}</b> {held.total === 1 ? "entry" : "entries"}
+                      {held.plan > 0 ? ` (${held.plan} included in your membership)` : ""}. <Link href="/account#tickets">See your numbers</Link>
+                    </p>
+                  )}
                   {declined && (
                     <p role="alert" className="rounded-[14px] border border-error bg-panel px-4 py-3 text-sm">
                       <b className="text-error">Your payment didn’t go through.</b> No money was taken and no tickets were added. Please try again.
@@ -94,17 +103,17 @@ export default async function DrawPage({ params, searchParams }: Params & { sear
                     <TicketForm
                       slug={d.slug}
                       pricePence={d.ticketPricePence}
-                      maxEntries={d.maxEntries}
+                      entriesSoFar={sold}
                       maxPerPerson={d.maxPerPerson}
-                      available={ticketsAvailableTo(d, sold, holds)}
-                      holds={holds}
-                      shortcuts={TICKET_SHORTCUTS}
+                      available={ticketsAvailableTo(d, sold, held.paid)}
+                      holds={held.paid}
+                      shortcuts={d.shortcuts}
                       question={{ question: d.question.question, options: d.question.options }}
                       signedIn={!!m}
                     />
                   </div>
                   <p className="text-center text-sm">
-                    Prefer not to pay? <a href="#free-entry" className="font-semibold">Enter for free by post</a>
+                    Prefer not to pay? <a href="#free-entry" className="font-semibold">Claim your free entry</a>
                   </p>
                 </>
               ) : (
@@ -135,7 +144,11 @@ export default async function DrawPage({ params, searchParams }: Params & { sear
               Every entry is checked against the question and recorded with its own ticket number. Read the full <Link href="/legal/draw-terms">draw terms</Link>.
             </p>
           </article>
-          <FreeEntry draw={d} />
+          <FreeEntry draw={d}>
+            {state === "open" && (
+              <FreeEntryForm slug={d.slug} question={{ question: d.question.question, options: d.question.options }} claimed={held.free > 0} signedIn={!!m} />
+            )}
+          </FreeEntry>
         </div>
         <div className="wrap mt-6"><PlayWell /></div>
       </section>

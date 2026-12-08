@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BENEFIT_CATEGORIES, DEFAULT_PLAN, TICKET_PRICE_PENCE, formatGBP } from "@treatwish/core";
+import { BENEFIT_CATEGORIES, DEFAULT_PLAN, PLAN_LIST, formatGBP } from "@treatwish/core";
 import { listDraws } from "@/content/draws";
 import { flags, primaryCta, testMode } from "@/lib/config";
 import type { Faq } from "@/content/faq";
@@ -39,7 +39,7 @@ export function PageHero({ eyebrow, title, children, photo }: { eyebrow?: string
 }
 
 export function FactsStrip() {
-  const facts = ["Available across Great Britain", `${PRICE} a month, VAT included`, "No contract. Cancel online anytime", "One plan, every benefit included"];
+  const facts = ["Available across Great Britain", "Free account, memberships from " + PRICE, "No contract. Cancel online anytime", "Prices include VAT"];
   return (
     <section className="bg-plum text-cream" aria-label="Membership at a glance">
       <ul className="wrap grid gap-x-7 gap-y-3 py-[22px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))]">
@@ -98,27 +98,26 @@ export function CategoryGrid() {
 }
 
 export function PriceCard({ cta = true }: { cta?: boolean }) {
-  const items = ["Every benefit included", "No hidden fees, no contract", "Cancel online, in a couple of taps", "Clear terms, in plain English"];
   return (
     <div className="arc rounded-panel bg-plum p-[clamp(28px,4vw,44px)] text-cream">
-      <span className="mb-[18px] inline-block rounded-full bg-cream/12 px-3.5 py-1.5 text-[13px] font-semibold text-peach">treatwish. Membership</span>
-      <div className="font-serif text-[clamp(54px,9vw,76px)] leading-none font-bold whitespace-nowrap">
-        {PRICE}
-        <span className="ml-1.5 font-sans text-lg font-medium">/month</span>
-      </div>
-      <p className="mt-2 mb-6 text-[15px] text-peach">VAT included. Billed monthly.</p>
-      <ul className="relative z-[1] grid gap-3">
-        {items.map((i) => (
-          <li key={i} className="flex items-start gap-3">
-            <Star className="mt-[5px] size-3.5 flex-none fill-gold" />
-            {i}
+      <span className="mb-[18px] inline-block rounded-full bg-cream/12 px-3.5 py-1.5 text-[13px] font-semibold text-peach">treatwish. Memberships</span>
+      <ul className="relative z-[1] grid gap-4">
+        {PLAN_LIST.map((p) => (
+          <li key={p.id} className="flex items-baseline justify-between gap-4 border-b border-cream/15 pb-4">
+            <span>
+              <b className="block font-serif text-2xl">{p.name}</b>
+              <span className="text-sm text-peach">{p.tagline}</span>
+            </span>
+            <span className="font-serif text-3xl font-bold whitespace-nowrap">{formatGBP(p.pricePence)}<span className="font-sans text-sm font-medium">/mo</span></span>
           </li>
         ))}
       </ul>
+      <p className="relative z-[1] mt-4 text-[15px] text-peach">Or join free: buy tickets and claim a free entry in every draw. VAT included, no contract.</p>
       {cta && (
-        <Link href={primaryCta.href} className="btn btn-light relative z-[1] mt-8 w-full">
-          {primaryCta.label}
-        </Link>
+        <div className="relative z-[1] mt-8 grid gap-3 sm:grid-cols-2">
+          <Link href="/membership" className="btn btn-light w-full">Compare memberships</Link>
+          <Link href={primaryCta.href} className="btn w-full border border-cream/40 bg-transparent text-cream">Join free</Link>
+        </div>
       )}
     </div>
   );
@@ -150,11 +149,12 @@ export function PrizeGallery() {
 }
 
 export function DrawsStatus() {
-  const open = listDraws().length;
+  const draws = listDraws();
+  const open = draws.length;
   if (open > 0) {
     return (
       <Link href="/rewards#draws" className="btn">
-        {open} {open === 1 ? "draw" : "draws"} open now · tickets {formatGBP(TICKET_PRICE_PENCE)}
+        {open} {open === 1 ? "draw" : "draws"} open now · tickets from {formatGBP(Math.min(...draws.map((d) => d.ticketPricePence)))}
       </Link>
     );
   }
@@ -198,7 +198,7 @@ export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
 }
 
 export const JOIN_STEPS = [
-  { title: "Join online", body: `Create your account and start your membership: one plan at ${PRICE} a month, VAT included.` },
+  { title: "Join free", body: `Create your free account in a minute, then choose a membership from ${PRICE} a month, VAT included.` },
   { title: "Get the app", body: "Sign in to the treatwish. app with the same account to find your benefits and member card." },
   { title: "Enjoy, every month", body: "Use your benefits as often as you like. Cancel online whenever you want." },
 ];
@@ -225,7 +225,7 @@ export function CtaBand({ title = "A little more from everyday life.", body }: {
       <div className="wrap arc grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
         <div>
           <h2 className="text-cream">{title}</h2>
-          <p className="lead mt-4 text-[#EAD7DF]">{body ?? `One simple membership for ${PRICE} a month. Everyday benefits and extraordinary rewards.`}</p>
+          <p className="lead mt-4 text-[#EAD7DF]">{body ?? `Join free today. Memberships from ${PRICE} a month for everyday benefits, with tickets in the draws on Plus and Premium.`}</p>
         </div>
         <div className="md:justify-self-end">
           <Link href={primaryCta.href} className="btn btn-light w-full md:w-auto">{primaryCta.label}</Link>

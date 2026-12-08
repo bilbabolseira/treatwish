@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { hasAccess, splitVat, DEFAULT_PLAN, formatGBP } from "@treatwish/core";
+import { hasAccess, isPlanId, planFor, splitVat, formatGBP } from "@treatwish/core";
+import { planFeatures } from "@/components/plans";
 import { CheckoutForm } from "@/components/forms";
 import { Icon } from "@/components/icons";
 import { JoinShell, OrderSummary } from "@/components/JoinShell";
-import { PRICE } from "@/components/sections";
 import { testMode } from "@/lib/config";
 import { currentMember } from "@/lib/server/auth";
 
 export const metadata: Metadata = { title: "Payment", robots: { index: false } };
 
-export default async function Checkout({ searchParams }: { searchParams: Promise<{ declined?: string }> }) {
+export default async function Checkout({ searchParams }: { searchParams: Promise<{ declined?: string; plan?: string }> }) {
+  const { declined, plan: planId = "" } = await searchParams;
   const m = await currentMember();
-  if (!m) redirect("/login?next=/join/checkout");
+  if (!m) redirect(isPlanId(planId) ? `/join?plan=${planId}` : "/join");
   if (hasAccess(m.membership)) redirect("/account");
-  const { declined } = await searchParams;
-  const { net, vat } = splitVat(DEFAULT_PLAN.pricePence);
+  if (!isPlanId(planId)) redirect("/join/plans");
+  const plan = planFor(planId);
+  const PRICE = formatGBP(plan.pricePence);
+  const { net, vat } = splitVat(plan.pricePence);
   return (
     <JoinShell
-      step={2}
+      step={3}
       title={`Nearly there, ${m.firstName}.`}
       intro="Check your membership, then pay securely with your card."
-      aside={<OrderSummary price={PRICE} lines={["Renews monthly until you cancel", "Cancel online anytime", "14-day right to cancel"]} />}
+      aside={<OrderSummary name={`${plan.name} membership`} price={PRICE} lines={[...planFeatures(plan).slice(0, -1), "Renews monthly, cancel online anytime"]} />}
     >
       <h2 className="text-2xl">Your membership</h2>
       {declined && (
@@ -30,12 +33,13 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
         </p>
       )}
       <dl className="my-6 grid grid-cols-[1fr_auto] gap-y-2 text-[15px]">
-        <dt className="text-muted">treatwish. Membership, monthly</dt><dd className="text-right font-semibold">{PRICE}</dd>
+        <dt className="text-muted">{plan.name} membership, monthly</dt><dd className="text-right font-semibold">{PRICE}</dd>
         <dt className="text-muted">of which VAT (20%)</dt><dd className="text-right text-muted">{formatGBP(vat)}</dd>
         <dt className="text-muted">Price before VAT</dt><dd className="text-right text-muted">{formatGBP(net)}</dd>
         <dt className="border-t border-line pt-3 font-semibold">Due today</dt><dd className="border-t border-line pt-3 text-right font-serif text-2xl font-bold text-accent">{PRICE}</dd>
       </dl>
-      <CheckoutForm price={PRICE} />
+      <CheckoutForm price={PRICE} plan={plan.id} />
+      <p className="mt-4 text-center text-sm"><a href="/join/plans">Change plan</a></p>
       <p className="mt-5 flex items-start gap-2 text-[13px] text-muted">
         <span className="flex-none text-accent"><Icon name="shield" className="size-5" /></span>
         You’ll enter your card on our payment provider’s secure page. treatwish. never sees or stores your full card number.

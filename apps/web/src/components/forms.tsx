@@ -17,10 +17,12 @@ function ErrorLine({ state }: { state: FormState }) {
 
 const invalid = (state: FormState, name: string) => (state?.field === name ? true : undefined);
 
-export function SignUpForm() {
+export function SignUpForm({ next, plan }: { next?: string; plan?: string }) {
   const [state, action, pending] = useActionState(signUp, undefined);
   return (
     <form action={action} className="grid gap-5" noValidate>
+      <input type="hidden" name="next" value={next ?? ""} />
+      <input type="hidden" name="plan" value={plan ?? ""} />
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="firstName" className={label}>First name</label>
@@ -34,6 +36,11 @@ export function SignUpForm() {
       <div>
         <label htmlFor="email" className={label}>Email address</label>
         <input id="email" name="email" defaultValue={state?.values?.email} type="email" inputMode="email" autoComplete="email" required className="field" aria-invalid={invalid(state, "email")} />
+      </div>
+      <div>
+        <label htmlFor="phone" className={label}>Mobile number</label>
+        <input id="phone" name="phone" defaultValue={state?.values?.phone} type="tel" inputMode="tel" autoComplete="tel" placeholder="07700 900123" required className="field" aria-describedby="phone-hint" aria-invalid={invalid(state, "phone")} />
+        <p id="phone-hint" className="mt-2 text-[13px] text-muted">So we can reach you quickly if you win.</p>
       </div>
       <div>
         <label htmlFor="password" className={label}>Create a password</label>
@@ -53,16 +60,25 @@ export function SignUpForm() {
           </select>
         </div>
       </div>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="marketing" value="yes" className="mt-px size-[22px] flex-none accent-plum" />
-        <span>Send me news and member offers by email. <span className="text-muted">(Optional. You can unsubscribe at any time.)</span></span>
-      </label>
+      <fieldset className="grid gap-3 rounded-[14px] bg-soft p-4">
+        <legend className="sr-only">Marketing preferences</legend>
+        <p className="text-sm font-semibold">Hear about new draws, winners and member offers? <span className="font-normal text-muted">(Optional)</span></p>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="marketingEmail" value="yes" defaultChecked={state?.values?.marketingEmail === "yes"} className="mt-px size-[22px] flex-none accent-plum" />
+          <span>Yes, by email</span>
+        </label>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="marketingSms" value="yes" defaultChecked={state?.values?.marketingSms === "yes"} className="mt-px size-[22px] flex-none accent-plum" />
+          <span>Yes, by text message or WhatsApp</span>
+        </label>
+        <p className="text-[13px] text-muted">You can change your mind at any time. See our <Link href="/legal/privacy">Privacy Policy</Link>.</p>
+      </fieldset>
       <ErrorLine state={state} />
       <button className="btn min-h-14 w-full text-base" type="submit" disabled={pending}>
-        {pending ? "Creating your account…" : "Continue"}
+        {pending ? "Creating your account…" : "Create my free account"}
       </button>
       <p className="m-0 text-center text-sm text-muted">
-        Already a member? <Link href="/login">Log in</Link>
+        Already have an account? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>Log in</Link>
       </p>
     </form>
   );
@@ -92,10 +108,11 @@ export function LogInForm({ next }: { next?: string }) {
   );
 }
 
-export function CheckoutForm({ price }: { price: string }) {
+export function CheckoutForm({ price, plan }: { price: string; plan: string }) {
   const [state, action, pending] = useActionState(startCheckout, undefined);
   return (
     <form action={action} className="grid gap-5" noValidate>
+      <input type="hidden" name="plan" value={plan} />
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="terms" value="yes" required className="mt-px size-[22px] flex-none accent-plum" aria-invalid={invalid(state, "terms")} />
         <span>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { PRICE } from "@/components/sections";
+import { PLAN_LIST, formatGBP } from "@treatwish/core";
 import { company } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Membership Terms" };
@@ -21,8 +21,15 @@ export default function Terms() {
       <p>You must be 18 or over and live in England, Scotland or Wales. One membership per person.</p>
       <h2>3. Price and payment</h2>
       <p>
-        Membership costs {PRICE} a month, including VAT. We take the first payment when you join and then on the same day each month, using
+        A treatwish. account is free. Paid memberships cost, per month including VAT:{" "}
+        {PLAN_LIST.map((p) => `${p.name} ${formatGBP(p.pricePence)}`).join(", ")}. We take the first payment when you join and then on the same day each month, using
         the card you gave our payment provider. We’ll tell you at least 30 days in advance if the price changes, and you can cancel before it does.
+      </p>
+      <h2>3a. Tickets included in Plus and Premium</h2>
+      <p>
+        While your membership is active, Plus adds 1 ticket and Premium adds 3 tickets to every weekly draw, and Premium adds 2 tickets each paid
+        month to the big draw that closes next. Included tickets are entered under the Prize Draw Terms, have the same chance as any other entry,
+        can’t be exchanged for cash and end when your membership ends.
       </p>
       <h2>4. Your benefits</h2>
       <p>

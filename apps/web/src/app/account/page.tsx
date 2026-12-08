@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DEFAULT_PLAN, formatGBP, hasAccess, type MembershipStatus } from "@treatwish/core";
+import { formatGBP, hasAccess, planFor, type MembershipStatus } from "@treatwish/core";
+import { PlanCards, PlansSmallPrint } from "@/components/plans";
+import { ensurePlanEntries } from "@/lib/server/entries";
 import { cancelMembership, logOut, sandboxRenew } from "@/lib/server/actions";
 import { currentMember } from "@/lib/server/auth";
 import { getStore } from "@/lib/server/store";
@@ -15,18 +17,26 @@ const date = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date(iso)) : "–";
 
 const STATUS: Record<MembershipStatus, { label: string; tone: string }> = {
-  none: { label: "Not started", tone: "bg-soft text-ink" },
-  pending: { label: "Awaiting payment", tone: "bg-soft text-ink" },
+  none: { label: "Free account", tone: "bg-soft text-ink" },
+  pending: { label: "Free account", tone: "bg-soft text-ink" },
   active: { label: "Active", tone: "bg-[#E4F1E6] text-[#1F5A2A]" },
   past_due: { label: "Payment failed", tone: "bg-[#FBE3E7] text-[#8A1230]" },
   cancelled: { label: "Cancelled", tone: "bg-soft text-ink" },
 };
+
+function sourceNote(list: { source: string }[]) {
+  const n = (s: string) => list.filter((e) => e.source === s).length;
+  const parts = [[n("paid"), "bought"], [n("free") + n("postal"), "free"], [n("plan"), "from your membership"]].filter(([c]) => c) as [number, string][];
+  return parts.length > 1 || parts[0]?.[1] !== "bought" ? ` (${parts.map(([c, l]) => `${c} ${l}`).join(", ")})` : "";
+}
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ cancelled?: string; confirm?: string }> }) {
   const m = await currentMember();
   if (!m) redirect("/login?next=/account");
   const { cancelled, confirm } = await searchParams;
   const ms = m.membership;
+  await ensurePlanEntries(m);
+  const plan = planFor(m.membership.planId);
   const invoices = await getStore().listInvoices(m.id);
   const entries = await getStore().listEntries({ memberId: m.id });
   const bySlug = new Map<string, typeof entries>();
@@ -60,8 +70,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               <span className={`rounded-full px-3 py-1 text-sm font-semibold ${s.tone}`}>{ms.cancelAtPeriodEnd && ms.status === "active" ? "Ends soon" : s.label}</span>
             </div>
             <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-[15px]">
-              <dt className="text-muted">Plan</dt><dd className="font-semibold">{DEFAULT_PLAN.name}</dd>
-              <dt className="text-muted">Price</dt><dd className="font-semibold">{formatGBP(DEFAULT_PLAN.pricePence)} a month, VAT included</dd>
+              <dt className="text-muted">Plan</dt><dd className="font-semibold">{access || ms.status === "past_due" ? `${plan.name} membership` : "Free account"}</dd>
+              {(access || ms.status === "past_due") && <><dt className="text-muted">Price</dt><dd className="font-semibold">{formatGBP(plan.pricePence)} a month, VAT included</dd></>}
               {access && <><dt className="text-muted">{ending ? "Benefits until" : "Next payment"}</dt><dd className="font-semibold">{date(ms.currentPeriodEnd)}</dd></>}
               <dt className="text-muted">Email</dt><dd className="font-semibold break-all">{m.email}</dd>
             </dl>
@@ -70,11 +80,13 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               <div className="mt-6 rounded-[14px] border border-error px-4 py-3 text-sm">
                 <p className="font-semibold text-error">We couldn’t take your last payment.</p>
                 <p className="mt-1 text-muted">Please update your card to keep your benefits.</p>
-                <Link href="/join/checkout" className="btn mt-4 min-h-11 px-5 text-sm">Update card and pay</Link>
+                <Link href={`/join/checkout?plan=${plan.id}`} className="btn mt-4 min-h-11 px-5 text-sm">Update card and pay</Link>
               </div>
             )}
             {!access && ms.status !== "past_due" && (
-              <Link href="/join/checkout" className="btn mt-6">{ms.status === "cancelled" ? "Rejoin the club" : "Complete your membership"}</Link>
+              <p className="mt-6 text-[15px] text-muted">
+                Your free account lets you buy tickets and claim a free entry in every draw. <a href="#plans" className="font-semibold">See memberships</a> for discounts and tickets added for you every week.
+              </p>
             )}
 
             {access && !ending && (
@@ -102,6 +114,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           </article>
         </div>
 
+        {!access && ms.status !== "past_due" && (
+          <article id="plans" className="rounded-panel bg-panel p-7">
+            <h2 className="text-2xl">{ms.status === "cancelled" ? "Rejoin the club" : "Upgrade to a membership"}</h2>
+            <p className="mt-2 text-muted">Everyday discounts and cashback, and with Plus or Premium, tickets added to the draws for you automatically.</p>
+            <div className="mt-8"><PlanCards href={(p) => `/join/checkout?plan=${p.id}`} /></div>
+            <PlansSmallPrint />
+          </article>
+        )}
+
         <article id="tickets" className="rounded-panel bg-panel p-7">
           <h2 className="text-2xl">My tickets</h2>
           {byDraw.length === 0 ? (
@@ -112,7 +133,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                 <li key={slug} className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-soft px-5 py-4">
                   <div>
                     <Link href={`/rewards/${slug}`} className="font-semibold">{draw?.title ?? slug}</Link>
-                    <p className="text-sm text-muted">{list.length} {list.length === 1 ? "entry" : "entries"}{draw ? ` · closes ${date(draw.closesAt)}` : ""}</p>
+                    <p className="text-sm text-muted">
+                      {list.length} {list.length === 1 ? "entry" : "entries"}
+                      {sourceNote(list)}
+                      {draw ? ` · drawn ${date(draw.drawAt)}` : ""}
+                    </p>
                   </div>
                   <p className="font-serif text-lg font-bold text-accent">{ticketRanges(list.map((e) => e.ticketNumber))}</p>
                 </li>

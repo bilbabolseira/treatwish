@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Star } from "./icons";
 
-const STEPS = ["Your details", "Payment", "Welcome"];
+const STEPS = ["Free account", "Your plan", "Payment", "Welcome"];
 
 /** Two-column frame for the join flow: plum summary panel + form card. Stacks on phones. */
 export function JoinShell({ step, title, intro, aside, children }: { step: number; title: string; intro?: ReactNode; aside: ReactNode; children: ReactNode }) {
@@ -28,11 +28,11 @@ export function JoinShell({ step, title, intro, aside, children }: { step: numbe
   );
 }
 
-export function OrderSummary({ price, lines }: { price: string; lines: string[] }) {
+export function OrderSummary({ price, lines, name = "treatwish. Membership", per = "/month" }: { price: string; lines: string[]; name?: string; per?: string }) {
   return (
     <div className="arc rounded-panel bg-plum p-7 text-cream">
-      <p className="text-sm font-semibold text-peach">treatwish. Membership</p>
-      <p className="mt-2 font-serif text-5xl font-bold">{price}<span className="ml-1 font-sans text-base font-medium">/month</span></p>
+      <p className="text-sm font-semibold text-peach">{name}</p>
+      <p className="mt-2 font-serif text-5xl font-bold">{price}<span className="ml-1 font-sans text-base font-medium">{per}</span></p>
       <ul className="relative z-[1] mt-5 grid gap-2.5 text-[15px]">
         {lines.map((l) => (
           <li key={l} className="flex items-start gap-3"><Star className="mt-[5px] size-3.5 flex-none fill-gold" />{l}</li>

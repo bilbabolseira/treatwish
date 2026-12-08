@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { drawState, formatGBP, type Draw, type DrawState } from "@treatwish/core";
 import { company } from "@/lib/brand";
 import type { PhotoKey } from "@/content/photos";
@@ -14,16 +15,18 @@ export function ExampleBadge() {
   return <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold tracking-wide text-charcoal uppercase">Example draw · test mode</span>;
 }
 
-/** Real numbers only: entries taken so far against the fixed maximum. */
-export function EntriesBar({ draw, sold }: { draw: Draw; sold: number }) {
-  const pct = Math.min(100, (sold / draw.maxEntries) * 100);
+/** Live, real entry count. With no cap, the chance depends on how many entries there are when sales close. */
+export function EntriesCounter({ draw, sold }: { draw: Draw; sold: number }) {
   return (
-    <div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-[#EADFE0]" role="progressbar" aria-valuemin={0} aria-valuemax={draw.maxEntries} aria-valuenow={sold} aria-label="Entries taken">
-        <div className="h-full rounded-full bg-gradient-to-r from-plum to-[#8E2A86]" style={{ width: `${Math.max(pct, sold > 0 ? 1.5 : 0)}%` }} />
-      </div>
-      <p className="mt-2 text-[13px] text-muted">
-        {sold === 0 ? `Maximum ${fmt(draw.maxEntries)} entries. Be one of the first in.` : `${fmt(sold)} of ${fmt(draw.maxEntries)} entries taken`}
+    <div className="flex items-center gap-3 rounded-[14px] bg-panel/70 px-4 py-3">
+      <span className="relative flex size-2.5 flex-none" aria-hidden="true">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#2f9e57] opacity-60" />
+        <span className="relative inline-flex size-2.5 rounded-full bg-[#2f9e57]" />
+      </span>
+      <p className="text-[13px] leading-snug">
+        <b className="text-[15px]" data-entries>{fmt(sold)}</b> {sold === 1 ? "entry" : "entries"} so far
+        {draw.maxEntries !== undefined ? ` of ${fmt(draw.maxEntries)}` : ""}.{" "}
+        <span className="text-muted">Your chance depends on the total number of entries when sales close.</span>
       </p>
     </div>
   );
@@ -57,7 +60,7 @@ export function DrawCard({ draw, sold }: { draw: Draw; sold: number }) {
             </span>
           )}
         </div>
-        <EntriesBar draw={draw} sold={sold} />
+        <EntriesCounter draw={draw} sold={sold} />
         <Link href={`/rewards/${draw.slug}`} className="btn w-full">{state === "open" ? "Enter now" : "See draw"}</Link>
       </div>
     </article>
@@ -65,19 +68,23 @@ export function DrawCard({ draw, sold }: { draw: Draw; sold: number }) {
 }
 
 export const DRAW_STEPS = [
-  { title: "Pick your prize", body: "Every draw shows the real prize, how many entries it takes at most and when it closes." },
-  { title: "Choose your tickets", body: "Answer one simple question and choose how many tickets. Same price for every ticket." },
+  { title: "Pick your prize", body: "Every draw shows the real prize, the live number of entries and the exact time it’s drawn." },
+  { title: "Choose your tickets", body: "Answer one simple question and choose how many tickets, or claim your free entry." },
   { title: "Get your numbers", body: "Pay securely and your ticket numbers appear straight away in your account." },
-  { title: "Winner picked at random", body: "After the draw closes, the winner is picked at random from every entry and told directly." },
+  { title: "Winner picked at random", body: "Entries close an hour before the draw. Then the winner is picked at random from every entry and told directly." },
 ];
 
 /** The free entry route. Must be as easy to find as the paid route (CAP Code / prize competition rules). */
-export function FreeEntry({ draw }: { draw?: Draw }) {
+export function FreeEntry({ draw, children }: { draw?: Draw; children?: ReactNode }) {
   return (
     <article id="free-entry" className="rounded-panel border-2 border-gold bg-panel p-7">
       <p className="text-xs font-semibold tracking-[.18em] text-accent uppercase">Free entry route</p>
-      <h3 className="mt-2 text-[24px]">Enter for free by post</h3>
-      <p className="mt-3 text-muted">A postal entry has exactly the same chance of winning as a paid ticket. Send a letter or postcard to:</p>
+      <h3 className="mt-2 text-[24px]">Enter for free</h3>
+      <p className="mt-3 text-muted">
+        A free entry has exactly the same chance of winning as a paid ticket. One per person per draw: claim it online with your free account{children ? " below" : ""}, or by post.
+      </p>
+      {children}
+      <p className="mt-5 font-semibold">By post, send a letter or postcard to:</p>
       <address className="mt-4 rounded-[14px] bg-soft px-5 py-4 font-semibold not-italic">
         {company.legalName} (Free entry)
         {company.address.map((l) => <span key={l} className="block font-medium">{l}</span>)}
@@ -89,7 +96,7 @@ export function FreeEntry({ draw }: { draw?: Draw }) {
         <li>Your answer to the draw’s question</li>
       </ul>
       <p className="mt-4 text-sm text-muted">
-        One entry per envelope, sent by first or second class post. It must arrive before the draw closes{draw ? ` (${closesOn(draw.closesAt)})` : ""}. Full details in the{" "}
+        One entry per envelope, sent by first or second class post. It must arrive before entries close{draw ? ` (${closesOn(draw.closesAt)})` : ""}. Full details in the{" "}
         <Link href="/legal/draw-terms#free-entry">draw terms</Link>.
       </p>
     </article>
@@ -104,7 +111,7 @@ export function PlayWell() {
       <ul className="mt-4 grid gap-3 text-muted">
         {[
           "Decide what you’re happy to spend before you enter, and stick to it.",
-          "Each draw has a limit per person, so no one can buy unlimited tickets.",
+          "Each draw has a limit on tickets per person.",
           "Only spend money you can afford to lose. Never borrow to enter.",
         ].map((t) => (
           <li key={t} className="flex gap-3"><Star className="mt-1.5 size-3.5 flex-none fill-gold" />{t}</li>

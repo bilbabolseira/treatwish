@@ -19,7 +19,12 @@ Nobody can be charged until every item below is done and `PAYMENTS_MODE=live` + 
 - [ ] Draw terms (`/legal/draw-terms`) reviewed by a solicitor, incl. the prize competitions code of practice (DMCC Act 2024), skill question wording, postal entry handling and independent random winner selection.
 - [ ] Accountant confirms VAT on paid draw tickets (site charges £5.00 + 20% VAT = £6.00; change `TICKET_NET_PENCE` / `TICKET_VAT_RATE` in `packages/core/src/draws.ts` only).
 - [ ] Payment processor confirms it accepts prize draw ticket sales (some treat them as restricted).
-- [ ] Database reserves entries when an order is created so the maximum can't be exceeded by simultaneous checkouts (see TODO in `buyTickets`).
+- [ ] Database reserves entries when an order is created so per-person limits can't be passed by simultaneous checkouts (see TODO in `buyTickets`).
+- [ ] Scheduled job each week: open the next weekly draw and add Plus/Premium included tickets (today they are topped up when the member visits or pays).
+- [ ] Verify email/mobile before accepting a free entry, to stop duplicate accounts claiming more than 1 free entry per draw.
+- [ ] Solicitor confirms included-in-membership tickets and the free account flow under the prize competitions code; ASA review of plan "ticket value" claims.
+- [ ] Marketing consents (email and SMS/WhatsApp) stored with timestamp and wording; unsubscribe links in every message (PECR).
+- [ ] Plan upgrade/downgrade for active members (currently a member must cancel and rejoin to change plan).
 - [ ] Real draws added to `REAL_DRAWS` (or the database) only once the prize is secured; example draws never show outside test mode.
 - [ ] Process for logging postal entries (same ticket sequence) and an auditable record of the winner selection.
 

@@ -14,7 +14,7 @@ export interface Membership {
 
 export const EMPTY_MEMBERSHIP: Membership = {
   status: "none",
-  planId: "monthly",
+  planId: "essential",
   currentPeriodEnd: null,
   cancelAtPeriodEnd: false,
   providerSubscriptionId: null,

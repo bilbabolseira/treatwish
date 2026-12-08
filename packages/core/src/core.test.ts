@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  TICKET_PRICE_PENCE, checkTicketPurchase, drawState, ticketGrossPence, ticketsAvailableTo, worstOdds, type Draw,
+  TICKET_PRICE_PENCE, checkTicketPurchase, drawState, ticketGrossPence, ticketsAvailableTo, oddsNow, checkFreeEntry, closesBefore, PLANS, type Draw,
   DEFAULT_PLAN, EMPTY_MEMBERSHIP, addMonths, ageOn, applyPaymentEvent, formatGBP, hasAccess, parseFlags, signUpSchema, splitVat,
 } from "./index";
 
@@ -32,11 +32,16 @@ describe("flags", () => {
 });
 
 describe("sign up", () => {
-  const ok = { firstName: "Ana", lastName: "Silva", email: " Ana@Example.co.uk ", password: "correct horse battery", dateOfBirth: "1990-05-01", nation: "Wales" };
+  const ok = { firstName: "Ana", lastName: "Silva", email: " Ana@Example.co.uk ", password: "correct horse battery", dateOfBirth: "1990-05-01", nation: "Wales", phone: "+44 7700 900123" };
   it("accepts a valid adult in Great Britain", () => {
     const r = signUpSchema.parse(ok);
     expect(r.email).toBe("ana@example.co.uk");
-    expect(r.marketing).toBe(false);
+    expect(r.marketingEmail).toBe(false);
+    expect(r.marketingSms).toBe(false);
+    expect(r.phone).toBe("07700900123");
+  });
+  it("needs a UK mobile number", () => {
+    expect(signUpSchema.safeParse({ ...ok, phone: "020 7946 0000" }).success).toBe(false);
   });
   it("refuses under-18s, Northern Ireland and short passwords", () => {
     const y = new Date().getFullYear() - 17;
@@ -76,7 +81,7 @@ describe("membership", () => {
 
 describe("draws", () => {
   const d: Draw = {
-    slug: "car", title: "Car", summary: "", details: [], photo: "prizeCar", ticketPricePence: TICKET_PRICE_PENCE,
+    slug: "car", kind: "big", shortcuts: [1, 3, 5, 10], drawAt: "2027-01-01T01:00:00Z", title: "Car", summary: "", details: [], photo: "prizeCar", ticketPricePence: TICKET_PRICE_PENCE,
     maxEntries: 100, maxPerPerson: 10, opensAt: "2026-12-01T00:00:00Z", closesAt: "2027-01-01T00:00:00Z",
     question: { question: "2+2?", options: ["3", "4"], answer: "4" }, example: true,
   };
@@ -99,7 +104,23 @@ describe("draws", () => {
     expect(checkTicketPurchase(d, 1, 0, 0, "3", now).ok).toBe(false);
     expect(checkTicketPurchase(d, 0, 0, 0, "4", now).ok).toBe(false);
   });
-  it("states odds against the maximum entries", () => {
-    expect(worstOdds({ ...d, maxEntries: 20000 }, 5)).toBe("5 in 20,000");
+  it("has no cap when maxEntries is left out", () => {
+    const open = { ...d, maxEntries: undefined };
+    expect(drawState(open, 1_000_000, now)).toBe("open");
+    expect(ticketsAvailableTo(open, 1_000_000, 0)).toBe(10);
+  });
+  it("closes sales one hour before the draw", () => {
+    expect(closesBefore("2027-01-01T20:00:00.000Z")).toBe("2027-01-01T19:00:00.000Z");
+  });
+  it("allows one free entry per person", () => {
+    expect(checkFreeEntry(d, 0, 0, "4", now).ok).toBe(true);
+    expect(checkFreeEntry(d, 0, 1, "4", now).ok).toBe(false);
+    expect(checkFreeEntry(d, 0, 0, "3", now).ok).toBe(false);
+  });
+  it("states the chance right now", () => {
+    expect(oddsNow(5, 995)).toBe("5 in 1,000");
+  });
+  it("prices the three memberships", () => {
+    expect([PLANS.essential.pricePence, PLANS.plus.pricePence, PLANS.premium.pricePence]).toEqual([1190, 1990, 3490]);
   });
 });

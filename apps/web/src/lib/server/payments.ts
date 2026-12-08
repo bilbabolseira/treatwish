@@ -1,8 +1,9 @@
 import "server-only";
-import { applyPaymentEvent, type OrderEvent, type PaymentEvent } from "@treatwish/core";
+import { applyPaymentEvent, planFor, type OrderEvent, type PaymentEvent } from "@treatwish/core";
 import { createProvider, SandboxProvider, type PaymentProvider } from "@treatwish/payments";
 import { flags } from "../config";
 import { getStore } from "./store";
+import { ensurePlanEntries, grantMonthlyBigDrawTickets } from "./entries";
 
 const g = globalThis as unknown as { __twProvider?: PaymentProvider };
 
@@ -27,7 +28,13 @@ export async function handlePaymentEvents(events: PaymentEvent[]) {
       console.error("[payments] event for unknown member", e.type, e.subscriptionId);
       continue;
     }
-    await store.updateMember(member.id, { membership: applyPaymentEvent(member.membership, e) });
+    const membership = applyPaymentEvent(member.membership, e);
+    await store.updateMember(member.id, { membership });
+    if (e.type === "payment.succeeded") {
+      // Included tickets: big-draw tickets once per paid month, weekly tickets topped up straight away.
+      await grantMonthlyBigDrawTickets({ ...member, membership });
+      await ensurePlanEntries({ ...member, membership });
+    }
     if (e.type !== "subscription.cancelled") {
       await store.addInvoice({
         reference: e.reference,
@@ -35,7 +42,7 @@ export async function handlePaymentEvents(events: PaymentEvent[]) {
         date: e.type === "payment.succeeded" ? e.paidAt : e.failedAt,
         amountPence: e.amountPence,
         status: e.type === "payment.succeeded" ? "paid" : "failed",
-        description: "treatwish. Membership, monthly",
+        description: `treatwish. ${planFor(member.membership.planId).name} membership, monthly`,
       });
     }
   }

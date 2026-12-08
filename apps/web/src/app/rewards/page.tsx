@@ -5,7 +5,6 @@ import { listDraws } from "@/content/draws";
 import { getStore } from "@/lib/server/store";
 import { CtaBand, DrawsStatus, FaqList, PageHero, PrizeGallery, RewardsPromise, Steps } from "@/components/sections";
 import { DRAW_STEPS, DrawCard, FreeEntry, PlayWell } from "@/components/draws";
-import { formatGBP, TICKET_PRICE_PENCE } from "@treatwish/core";
 
 export const metadata: Metadata = { title: "Rewards", description: "treatwish. prize draws: tickets £6.00 each including VAT, a free postal entry route, clear rules and prizes secured first." };
 export const dynamic = "force-dynamic";
@@ -14,11 +13,10 @@ export default async function Rewards() {
   const draws = listDraws();
   const store = getStore();
   const sold = await Promise.all(draws.map((d) => store.countEntries(d.slug)));
-  const ticket = formatGBP(TICKET_PRICE_PENCE);
   return (
     <>
       <PageHero eyebrow="Rewards" title="Life-changing prizes, done properly." photo="rewards">
-        <p>Win the car, the home or the cash that changes everything. Every ticket is {ticket}, VAT included, and every draw has a free way to enter.</p>
+        <p>Win the home, the car or the cash that changes everything, plus £1,000 every week. Tickets from £2.99, VAT included, and a free entry in every draw.</p>
         {draws.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#draws" className="btn">See the prizes</a>
@@ -32,12 +30,23 @@ export default async function Rewards() {
           {draws.length > 0 ? (
             <>
               <div className="flex flex-wrap items-end justify-between gap-4">
-                <h2>Open draws</h2>
-                <p className="text-muted">{ticket} per ticket · VAT included · no hidden fees</p>
+                <h2>The big draws</h2>
+                <p className="text-muted">VAT included · no hidden fees · 1 free entry each</p>
               </div>
               <div className="mt-8 grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))]">
-                {draws.map((d, i) => <DrawCard key={d.slug} draw={d} sold={sold[i] ?? 0} />)}
+                {draws.map((d, i) => (d.kind === "big" ? <DrawCard key={d.slug} draw={d} sold={sold[i] ?? 0} /> : null))}
               </div>
+              {draws.some((d) => d.kind === "weekly") && (
+                <>
+                  <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
+                    <h2>Every week</h2>
+                    <p className="text-muted">Plus and Premium members get tickets in automatically</p>
+                  </div>
+                  <div className="mt-8 grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))]">
+                    {draws.map((d, i) => (d.kind === "weekly" ? <DrawCard key={d.slug} draw={d} sold={sold[i] ?? 0} /> : null))}
+                  </div>
+                </>
+              )}
             </>
           ) : (
             <>
