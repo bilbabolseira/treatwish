@@ -5,6 +5,8 @@ import { flags, primaryCta, testMode } from "@/lib/config";
 import type { Faq } from "@/content/faq";
 import type { PhotoKey } from "@/content/photos";
 import { PARTNER_BRANDS } from "@/content/brands";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { Icon, Star } from "./icons";
 import { Photo } from "./Photo";
 
@@ -226,7 +228,14 @@ export function CtaBand({ title = "A little more from everyday life.", body }: {
   );
 }
 
-/** Retailer names from the benefits supplier. Text only (no logos) and hidden until the supplier contract is signed. */
+const BRANDS_DIR = join(process.cwd(), "public", "brands");
+/** Official logo file for a brand if present (svg or png), else null. */
+function brandLogo(slug: string): string | null {
+  for (const ext of ["svg", "png"]) if (existsSync(join(BRANDS_DIR, `${slug}.${ext}`))) return `/brands/${slug}.${ext}`;
+  return null;
+}
+
+/** Retailer names from the benefits supplier. Logos where a file exists in public/brands, names otherwise. Hidden until the supplier contract is signed. */
 export function BrandWall() {
   if (!flags.showPartnerBrands) return null;
   return (
@@ -235,16 +244,24 @@ export function BrandWall() {
         <h2 id="brands-title">Cashback and gift cards with brands you already love.</h2>
         <p className="lead mt-3.5">From the weekly shop to a new pair of trainers, earn back on everyday spending.</p>
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {PARTNER_BRANDS.map((b) => (
-            <li key={b.name} className="grid min-h-[92px] content-center gap-1 rounded-[16px] border border-line bg-panel px-5 py-4">
-              <span className="font-serif text-[22px] leading-tight font-bold text-accent">{b.name}</span>
-              <span className="text-[13px] text-muted">{b.category}</span>
-            </li>
-          ))}
+          {PARTNER_BRANDS.map((b) => {
+            const logo = brandLogo(b.slug);
+            return (
+              <li key={b.name} className="grid min-h-[132px] content-center justify-items-center gap-1 rounded-[16px] border border-line bg-white px-5 py-5 text-center">
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logo} alt={b.name} loading="lazy" className="size-[72px] object-contain" />
+                ) : (
+                  <span className="text-[19px] leading-tight font-bold tracking-tight text-charcoal">{b.name}</span>
+                )}
+                <span className="text-[12px] text-[#5E5559]">{b.category}</span>
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-5 text-[15px] font-semibold text-ink">And thousands more across supermarkets, fashion, dining, travel and entertainment.</p>
         <p className="mt-3 text-[13px] text-muted">
-          Brands and rewards available can change. Brand names are trademarks of their owners and their inclusion doesn’t mean they endorse treatwish.
+          Brands and rewards available can change. Brand names and logos are trademarks of their owners and their inclusion doesn’t mean they endorse treatwish.
         </p>
       </div>
     </section>
