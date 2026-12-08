@@ -129,7 +129,8 @@ const PRIZES: { photo: PhotoKey; label: string }[] = [
 
 export function PrizeGallery() {
   return (
-    <ul className="my-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <figure className="my-8">
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {PRIZES.map((p) => (
         <li key={p.label} className="relative aspect-[3/4] overflow-hidden rounded-[20px]">
           <Photo name={p.photo} />
@@ -139,6 +140,9 @@ export function PrizeGallery() {
         </li>
       ))}
     </ul>
+    {/* Required: these are not actual prizes (CAP Code). Each open draw must show its real prize. */}
+    <figcaption className="mt-3 text-[13px] text-muted">Images are for illustration only. Each draw shows its actual prize in its own terms.</figcaption>
+    </figure>
   );
 }
 
