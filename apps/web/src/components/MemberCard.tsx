@@ -17,9 +17,16 @@ export function MemberCardStage({ label = "A berry plum treatwish. membership ca
         <Wordmark />
         <span className="member">MEMBER</span>
       </div>
-      <Star className="sparkle" style={{ width: 34, height: 34, right: "12%", top: "12%" }} />
-      <Star className="sparkle" style={{ width: 18, height: 18, left: "12%", top: "22%", animationDelay: "1.4s" }} />
-      <Star className="sparkle" style={{ width: 14, height: 14, right: "22%", bottom: "16%", animationDelay: "2.6s" }} />
+      {hasPhoto ? (
+        // On a photo, keep sparkles beside the card so they never sit on people's faces.
+        <Star className="sparkle" style={{ width: 26, height: 26, right: "4%", bottom: "46%" }} />
+      ) : (
+        <>
+          <Star className="sparkle" style={{ width: 34, height: 34, right: "12%", top: "12%" }} />
+          <Star className="sparkle" style={{ width: 18, height: 18, left: "12%", top: "22%", animationDelay: "1.4s" }} />
+          <Star className="sparkle" style={{ width: 14, height: 14, right: "22%", bottom: "16%", animationDelay: "2.6s" }} />
+        </>
+      )}
     </div>
   );
 }

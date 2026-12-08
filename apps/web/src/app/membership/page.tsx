@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Membership", description: `One treat
 export default function Membership() {
   return (
     <>
-      <PageHero eyebrow="Membership" title="One plan. Every benefit.">
+      <PageHero eyebrow="Membership" title="One plan. Every benefit." photo="membership">
         {PRICE} a month, VAT included. No tiers to compare, no hidden fees and no contract.
       </PageHero>
       <section className="band">
