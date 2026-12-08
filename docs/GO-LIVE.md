@@ -18,7 +18,7 @@ Nobody can be charged until every item below is done and `PAYMENTS_MODE=live` + 
 - [ ] Prize draws: Gambling Act 2005 free-entry route, CAP Code; then `DRAWS_ENABLED` + `DRAWS_LEGAL_APPROVED`.
 
 ## Product
-- [ ] Benefits supplier contracted (Spendstream or Vaboo), so the benefits sold exist.
+- [ ] Benefits supplier contracted (Spendstream chosen), so the benefits sold exist. Confirm which retailers are in our catalogue and that we may name them; logos only with written permission. Then set `SHOW_PARTNER_BRANDS` + `SUPPLIER_CONTRACT_SIGNED`.
 - [ ] Database (Supabase) replacing the in-memory store, with backups.
 - [ ] Transactional emails: welcome, receipt, failed payment, cancellation confirmation.
 - [ ] Hosting and domain (treatwish.co.uk) with HTTPS; `SESSION_SECRET` set.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CategoryGrid, CtaBand, PageHero, Pillars } from "@/components/sections";
+import { BrandWall, CategoryGrid, CtaBand, PageHero, Pillars } from "@/components/sections";
 
 export const metadata: Metadata = { title: "Benefits", description: "treatwish. member benefits: everyday savings, gift cards, cashback and more." };
 
@@ -21,6 +21,8 @@ export default function Benefits() {
           <CategoryGrid />
         </div>
       </section>
+      <BrandWall />
+
       <CtaBand />
     </>
   );

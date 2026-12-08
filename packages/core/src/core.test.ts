@@ -20,6 +20,10 @@ describe("flags", () => {
     expect(parseFlags({ PAYMENTS_MODE: "live" }).paymentsMode).toBe("sandbox");
     expect(parseFlags({ PAYMENTS_MODE: "live", PAYMENTS_LIVE_APPROVED: "true" }).paymentsMode).toBe("live");
   });
+  it("hides partner brands until the supplier contract is signed", () => {
+    expect(parseFlags({ SHOW_PARTNER_BRANDS: "true" }).showPartnerBrands).toBe(false);
+    expect(parseFlags({ SHOW_PARTNER_BRANDS: "true", SUPPLIER_CONTRACT_SIGNED: "true" }).showPartnerBrands).toBe(true);
+  });
   it("keeps draws closed without legal approval", () => {
     expect(parseFlags({ DRAWS_ENABLED: "true" }).drawsEnabled).toBe(false);
     expect(parseFlags({ DRAWS_ENABLED: "true", DRAWS_LEGAL_APPROVED: "true" }).drawsEnabled).toBe(true);

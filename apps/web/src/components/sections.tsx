@@ -4,6 +4,7 @@ import { BENEFIT_CATEGORIES, DEFAULT_PLAN, formatGBP } from "@treatwish/core";
 import { flags, primaryCta, testMode } from "@/lib/config";
 import type { Faq } from "@/content/faq";
 import type { PhotoKey } from "@/content/photos";
+import { PARTNER_BRANDS } from "@/content/brands";
 import { Icon, Star } from "./icons";
 import { Photo } from "./Photo";
 
@@ -88,7 +89,7 @@ export function CategoryGrid() {
           </li>
         ))}
       </ul>
-      <TestModeNote>Partner brands and offers are shown once agreements are signed. We never list a brand we don’t work with.</TestModeNote>
+      {!flags.showPartnerBrands && <TestModeNote>Partner brands and offers are shown once agreements are signed. We never list a brand we don’t work with.</TestModeNote>}
     </>
   );
 }
@@ -220,6 +221,31 @@ export function CtaBand({ title = "A little more from everyday life.", body }: {
         <div className="md:justify-self-end">
           <Link href={primaryCta.href} className="btn btn-light w-full md:w-auto">{primaryCta.label}</Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Retailer names from the benefits supplier. Text only (no logos) and hidden until the supplier contract is signed. */
+export function BrandWall() {
+  if (!flags.showPartnerBrands) return null;
+  return (
+    <section className="band" aria-labelledby="brands-title">
+      <div className="wrap">
+        <h2 id="brands-title">Cashback and gift cards with brands you already love.</h2>
+        <p className="lead mt-3.5">From the weekly shop to a new pair of trainers, earn back on everyday spending.</p>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {PARTNER_BRANDS.map((b) => (
+            <li key={b.name} className="grid min-h-[92px] content-center gap-1 rounded-[16px] border border-line bg-panel px-5 py-4">
+              <span className="font-serif text-[22px] leading-tight font-bold text-accent">{b.name}</span>
+              <span className="text-[13px] text-muted">{b.category}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-[15px] font-semibold text-ink">And thousands more across supermarkets, fashion, dining, travel and entertainment.</p>
+        <p className="mt-3 text-[13px] text-muted">
+          Brands and rewards available can change. Brand names are trademarks of their owners and their inclusion doesn’t mean they endorse treatwish.
+        </p>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { primaryCta } from "@/lib/config";
 import { FAQS } from "@/content/faq";
 import { MemberCardStage } from "@/components/MemberCard";
 import {
-  CategoryGrid, CtaBand, DrawsStatus, FactsStrip, FaqList, JOIN_STEPS, Pillars, PRICE, PriceCard, PrizeGallery, RewardsPromise, Steps,
+  BrandWall, CategoryGrid, CtaBand, DrawsStatus, FactsStrip, FaqList, JOIN_STEPS, Pillars, PRICE, PriceCard, PrizeGallery, RewardsPromise, Steps,
 } from "@/components/sections";
 
 export default function Home() {
@@ -50,6 +50,8 @@ export default function Home() {
           <Link href="/benefits" className="mt-6 inline-block font-semibold">Explore benefits</Link>
         </div>
       </section>
+
+      <BrandWall />
 
       <section className="band">
         <div className="wrap grid items-center gap-8 lg:grid-cols-2">
