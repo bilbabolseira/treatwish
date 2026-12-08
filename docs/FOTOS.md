@@ -12,8 +12,7 @@ Fontes gratuitas com uso comercial: Unsplash (evite as marcadas "Unsplash+") e P
 | rewards.jpg | Card "Extraordinary rewards" + topo de Rewards | Viagem de carro, conversível, mar, pôr do sol | "couple road trip coast sunset" |
 | prize-car.jpg | Galeria de prêmios: Cars | Carro moderno sem logotipo visível | "modern car driveway" |
 | prize-home.jpg | Galeria de prêmios: Homes | Casa moderna clara com jardim | "modern house garden uk" |
-| prize-travel.jpg | Galeria de prêmios: Travel | Praia, villa, piscina | "villa pool sea view" |
-| prize-experience.jpg | Galeria de prêmios: Experiences | Balão, spa, show, jantar especial | "hot air balloons sunrise" |
+| prize-cash.jpg | Galeria de prêmios: Cash + sorteio em dinheiro | Casal comemorando uma boa notícia em casa (sem notas de dinheiro, sem cassino) | "couple celebrating kitchen" |
 | app.jpg | Topo de How it works + página do app | Pessoa sorrindo com o celular (tela não visível) | "woman smiling phone cafe" |
 | about.jpg | Topo de About | Amigos/família caminhando, espontâneo | "friends walking park uk" |
 
@@ -45,11 +44,8 @@ Photorealistic premium automotive photograph of a sleek modern electric SUV in a
 prize-home.jpg (portrait 2:3)
 Photorealistic architectural photograph of a bright, modern detached family home in the English countryside, pale brick and large glass windows, a manicured lawn and a warm-lit interior visible through the glass, soft summer evening sky. Full-frame camera, 24mm tilt-shift lens, straight verticals, natural light, warm cream and peach tones with soft gold light. No people, no text, no signs, no logos, no watermark.
 
-prize-travel.jpg (portrait 2:3)
-Photorealistic luxury travel photograph of an infinity pool at a whitewashed Mediterranean villa overlooking a turquoise sea, two sun loungers with cream cushions, a straw hat and a glass of sparkling water on a small table, bougainvillea in blush pink, late-afternoon sun. Full-frame camera, 24mm lens, natural light, editorial travel magazine look. No people's faces, no text, no logos, no brand names, no watermark.
-
-prize-experience.jpg (portrait 2:3)
-Photorealistic photograph of several hot air balloons floating over rolling English countryside at sunrise, soft mist in the valleys, one balloon in the foreground with warm cream and plum panels and no lettering, golden sunlight. Full-frame camera, 70mm lens, natural light, serene and aspirational. No text, no logos, no brand names on the balloons, no watermark.
+prize-cash.jpg (portrait 2:3)
+Photorealistic candid lifestyle photograph of a joyful British couple in their thirties in a bright, modern kitchen at home, the woman with one hand over her mouth in happy disbelief and the man hugging her from the side, laughing, both looking at a smartphone she holds with the screen facing away from the camera and not visible, morning sunlight through a large window, a plant and two coffee cups on the marble worktop, cream, blush peach and deep plum tones with soft gold light. Full-frame camera, 50mm lens, shallow depth of field, natural skin texture, genuine emotion. No banknotes, no coins, no cheques, no casino imagery, no text, no logos, no readable screen, no watermark.
 
 app.jpg (landscape 4:3)
 Photorealistic candid lifestyle photograph of a cheerful East Asian British woman in her twenties sitting by the window of a bright café, smiling as she looks down at her smartphone held in both hands, the screen facing away from the camera and not visible, a latte on the wooden table, soft daylight. Subject on the left half of the frame. Full-frame camera, 50mm lens, shallow depth of field, natural skin texture, cream, blush peach and deep plum tones. No text, no logos, no readable screen, no watermark.

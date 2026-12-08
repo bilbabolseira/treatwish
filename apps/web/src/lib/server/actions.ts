@@ -88,7 +88,7 @@ export async function buyTickets(_: FormState, f: FormData): Promise<FormState> 
   const slug = str(f, "draw");
   const d = drawsOpen ? findDraw(slug) : null;
   if (!d) return { error: "This draw isn’t available." };
-  const values = { quantity: str(f, "quantity"), answer: str(f, "answer") };
+  const values = { quantity: str(f, "quantity"), answer: str(f, "answer"), confirm: str(f, "confirm") };
   const m = await currentMember();
   if (!m) redirect(`/login?next=/rewards/${slug}`);
   if (!values.answer) return { error: "Please answer the question to enter.", field: "answer", values };

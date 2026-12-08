@@ -17,8 +17,8 @@ export default async function Rewards() {
   const ticket = formatGBP(TICKET_PRICE_PENCE);
   return (
     <>
-      <PageHero eyebrow="Rewards" title="Extraordinary rewards, done properly." photo="rewards">
-        <p>Win cars, holidays and once-in-a-lifetime experiences. Every ticket is {ticket}, VAT included, and every draw has a free way to enter.</p>
+      <PageHero eyebrow="Rewards" title="Life-changing prizes, done properly." photo="rewards">
+        <p>Win the car, the home or the cash that changes everything. Every ticket is {ticket}, VAT included, and every draw has a free way to enter.</p>
         {draws.length > 0 && (
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#draws" className="btn">See the prizes</a>

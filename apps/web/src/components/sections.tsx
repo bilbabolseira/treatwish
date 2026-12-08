@@ -57,7 +57,7 @@ export function FactsStrip() {
 const PILLARS: { photo: PhotoKey; icon: "tag" | "gift" | "star"; title: string; body: string }[] = [
   { photo: "savings", icon: "tag", title: "Everyday savings", body: "Member discounts across the places you shop, eat and travel, made to be used week in, week out." },
   { photo: "giftcards", icon: "gift", title: "Gift cards & cashback", body: "Gift cards and cashback that give something back on the spending you already do." },
-  { photo: "rewards", icon: "star", title: "Extraordinary rewards", body: "Prize draws for cars, homes, travel and experiences, always with a free way to enter." },
+  { photo: "rewards", icon: "star", title: "Extraordinary rewards", body: "Prize draws for cars, homes and life-changing cash, always with a free way to enter." },
 ];
 
 export function Pillars() {
@@ -127,18 +127,17 @@ export function PriceCard({ cta = true }: { cta?: boolean }) {
 const PRIZES: { photo: PhotoKey; label: string }[] = [
   { photo: "prizeCar", label: "Cars" },
   { photo: "prizeHome", label: "Homes" },
-  { photo: "prizeTravel", label: "Travel" },
-  { photo: "prizeExperience", label: "Experiences" },
+  { photo: "prizeCash", label: "Cash" },
 ];
 
 export function PrizeGallery() {
   return (
     <figure className="my-8">
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <ul className="grid grid-cols-3 gap-2.5 md:gap-4">
       {PRIZES.map((p) => (
         <li key={p.label} className="relative aspect-[3/4] overflow-hidden rounded-[20px]">
           <Photo name={p.photo} />
-          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(43,13,40,.75)] to-transparent px-4 pt-10 pb-4 font-serif text-xl font-semibold text-cream">
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(43,13,40,.75)] to-transparent px-3 pt-10 pb-3 font-serif text-lg font-semibold text-cream md:px-5 md:pb-5 md:text-3xl">
             {p.label}
           </span>
         </li>

@@ -96,10 +96,10 @@ test("sign-up refuses under-18s and duplicate emails; log in works", async ({ pa
 
 test("buy prize draw tickets in test mode, then hit the per-person limit", async ({ page }) => {
   await page.goto("/rewards");
-  await page.getByRole("link", { name: "Sunrise balloon flight for two" }).click();
+  await page.getByRole("link", { name: "£50,000 tax-free cash" }).click();
   await expect(page.getByText("£6.00 per ticket, VAT included")).toBeVisible();
   await signUp(page, unique());
-  await page.goto("/rewards/example-balloon-flight");
+  await page.goto("/rewards/example-tax-free-cash");
 
   await page.locator("[data-qty='3']").click();
   await expect(page.locator("[data-total]")).toHaveText("£18.00");
@@ -108,12 +108,12 @@ test("buy prize draw tickets in test mode, then hit the per-person limit", async
   await page.getByRole("button", { name: "One fewer ticket" }).click();
 
   // Wrong answer is refused before payment.
-  await page.getByLabel("Green").check();
+  await page.getByLabel("10", { exact: true }).check();
   await page.check("input[name=confirm]");
   await page.getByRole("button", { name: /Buy 3 tickets · £18.00/ }).click();
   await expect(page.getByText("That answer isn’t right")).toBeVisible();
 
-  await page.getByLabel("Blue").check();
+  await page.getByLabel("100", { exact: true }).check();
   await page.check("input[name=confirm]");
   await page.getByRole("button", { name: /Buy 3 tickets/ }).click();
   await expect(page).toHaveURL(/\/sandbox\/pay\//);
@@ -128,34 +128,35 @@ test("buy prize draw tickets in test mode, then hit the per-person limit", async
   await expect(page.getByText("Prize draw tickets ×3")).toBeVisible();
 
   // Declined payment: no tickets added.
-  await page.goto("/rewards/example-balloon-flight");
+  await page.goto("/rewards/example-tax-free-cash");
   await page.locator("[data-qty='10']").click();
-  await page.getByLabel("Blue").check();
+  await page.getByLabel("100", { exact: true }).check();
   await page.check("input[name=confirm]");
   await page.getByRole("button", { name: /Buy 10 tickets/ }).click();
   await page.getByRole("button", { name: /Simulate a declined card/ }).click();
   await expect(page.getByText("Your payment didn’t go through")).toBeVisible();
   await expect(page.getByText("you already hold 3")).toBeVisible();
 
-  // Fill up to the limit of 25: 10 + 10 + 2.
-  for (const n of [10, 10, 2]) {
-    await page.goto("/rewards/example-balloon-flight");
-    if (n === 2) {
-      await page.locator("[data-qty='1']").click();
+  // Fill up to the limit of 50: 10 + 10 + 10 + 10 + 7.
+  for (const n of [10, 10, 10, 10, 7]) {
+    await page.goto("/rewards/example-tax-free-cash");
+    if (n === 7) {
+      await page.locator("[data-qty='5']").click();
+      await page.getByRole("button", { name: "One more ticket" }).click();
       await page.getByRole("button", { name: "One more ticket" }).click();
     } else await page.locator(`[data-qty='${n}']`).click();
-    await page.getByLabel("Blue").check();
+    await page.getByLabel("100", { exact: true }).check();
     await page.check("input[name=confirm]");
     await page.getByRole("button", { name: new RegExp(`Buy ${n} tickets`) }).click();
     await page.getByRole("button", { name: /Pay with test card/ }).click();
     await expect(page.getByRole("heading", { name: /You’re in the draw/ })).toBeVisible();
   }
-  await page.goto("/rewards/example-balloon-flight");
-  await expect(page.getByText("the maximum of 25 per person")).toBeVisible();
+  await page.goto("/rewards/example-tax-free-cash");
+  await expect(page.getByText("the maximum of 50 per person")).toBeVisible();
 });
 
 test("draw page shows the free postal entry route", async ({ page }) => {
-  await page.goto("/rewards/example-villa-week");
+  await page.goto("/rewards/example-dream-home");
   await expect(page.getByRole("heading", { name: "Enter for free by post" })).toBeVisible();
   await expect(page.getByText("exactly the same chance of winning")).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

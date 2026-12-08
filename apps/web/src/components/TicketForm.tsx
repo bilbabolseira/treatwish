@@ -128,7 +128,7 @@ export function TicketForm({ slug, pricePence, maxEntries, maxPerPerson, availab
       </div>
 
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="confirm" value="yes" className="mt-px size-[22px] flex-none accent-plum" aria-invalid={state?.field === "confirm" || undefined} />
+        <input type="checkbox" name="confirm" value="yes" defaultChecked={state?.values?.confirm === "yes"} className="mt-px size-[22px] flex-none accent-plum" aria-invalid={state?.field === "confirm" || undefined} />
         <span>
           I’m 18 or over, I live in England, Scotland or Wales, and I accept the <a href="/legal/draw-terms" target="_blank">draw terms</a>.
         </span>
