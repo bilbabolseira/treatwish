@@ -7,6 +7,7 @@ Membership and rewards club for Great Britain. Monorepo for the website and (lat
 | `apps/web` | Website, Next.js + Tailwind. Mobile-first. |
 | `apps/mobile` | Expo app (later phase) |
 | `packages/core` | Shared TypeScript: pricing, company details, benefit categories, validation (zod) |
+| `packages/payments` | Payment layer: one interface, sandbox processor now, real processor adapters later |
 | `packages/tokens` | Brand tokens (colours, fonts) shared by web and app |
 | `docs/` | Plan (`PLANO.md`) and architecture (`ARQUITETURA.md`) |
 
@@ -20,10 +21,12 @@ pnpm typecheck && pnpm test && pnpm build
 pnpm --filter @treatwish/web e2e   # Playwright, after a build
 ```
 
-## Site modes
+## Switches (apps/web/.env.example)
 
-`NEXT_PUBLIC_SITE_MODE=prelaunch` (default): every call to action leads to the waiting list and no payment is possible.
-`open` is only for after payments are approved for live use (see `docs/ARQUITETURA.md`, section 4).
+- `PAYMENTS_MODE=sandbox` (default): the full join, pay, renew, cancel journey works against a test processor; nobody is charged. Live needs `PAYMENTS_LIVE_APPROVED=true` and a real processor adapter. See `docs/GO-LIVE.md`.
+- `DRAWS_ENABLED` + `DRAWS_LEGAL_APPROVED`: prize draws stay closed until both are true.
+- `DATA_STORE=memory` is for development only (refused in production); Supabase comes next.
+- Photos: see `docs/FOTOS.md`.
 
 ## Rules
 
