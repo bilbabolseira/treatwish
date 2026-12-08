@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BENEFIT_CATEGORIES, DEFAULT_PLAN, formatGBP } from "@treatwish/core";
+import { BENEFIT_CATEGORIES, DEFAULT_PLAN, TICKET_PRICE_PENCE, formatGBP } from "@treatwish/core";
+import { listDraws } from "@/content/draws";
 import { flags, primaryCta, testMode } from "@/lib/config";
 import type { Faq } from "@/content/faq";
 import type { PhotoKey } from "@/content/photos";
@@ -150,7 +151,14 @@ export function PrizeGallery() {
 }
 
 export function DrawsStatus() {
-  if (flags.drawsEnabled) return null;
+  const open = listDraws().length;
+  if (open > 0) {
+    return (
+      <Link href="/rewards#draws" className="btn">
+        {open} {open === 1 ? "draw" : "draws"} open now · tickets {formatGBP(TICKET_PRICE_PENCE)}
+      </Link>
+    );
+  }
   return (
     <p className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-sm font-semibold text-ink">
       <Star className="size-3.5 fill-gold" /> No draws are open right now. Members hear first when one opens.

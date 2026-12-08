@@ -24,6 +24,28 @@ export interface Invoice {
   description: string;
 }
 
+export interface TicketOrder {
+  id: string;
+  memberId: string;
+  drawSlug: string;
+  quantity: number;
+  amountPence: Pence;
+  status: "pending" | "paid" | "failed";
+  createdAt: string;
+  paidAt?: string;
+  paymentReference?: string;
+}
+
+/** One row per entry. Ticket numbers are sequential per draw and never reused (audit trail). */
+export interface Entry {
+  drawSlug: string;
+  ticketNumber: number;
+  memberId: string | null;
+  orderId: string | null;
+  source: "paid" | "postal";
+  createdAt: string;
+}
+
 type NewMember = Omit<Member, "id" | "createdAt" | "membership" | "termsVersion">;
 type MemberPatch = Partial<Pick<Member, "membership" | "termsVersion" | "marketing">>;
 
@@ -38,6 +60,13 @@ export interface Store {
   listInvoices(memberId: string): Promise<Invoice[]>;
   /** Records a processor event reference; false if it was already processed (webhooks can repeat). */
   markEventProcessed(reference: string): Promise<boolean>;
+  createOrder(o: Omit<TicketOrder, "id" | "createdAt" | "status">): Promise<TicketOrder>;
+  getOrder(id: string): Promise<TicketOrder | null>;
+  /** Marks the order paid and allocates its ticket numbers in one step. Returns the new entries. */
+  fulfilOrder(id: string, paidAt: string, reference: string): Promise<Entry[]>;
+  failOrder(id: string): Promise<void>;
+  countEntries(drawSlug: string): Promise<number>;
+  listEntries(filter: { memberId?: string; drawSlug?: string; orderId?: string }): Promise<Entry[]>;
 }
 
 export class EmailTakenError extends Error {}
@@ -46,6 +75,8 @@ class MemoryStore implements Store {
   private members = new Map<string, Member>();
   private invoices: Invoice[] = [];
   private events = new Set<string>();
+  private orders = new Map<string, TicketOrder>();
+  private entries: Entry[] = [];
 
   async createMember(m: NewMember) {
     if (await this.findMemberByEmail(m.email)) throw new EmailTakenError();
@@ -81,6 +112,39 @@ class MemoryStore implements Store {
     if (this.events.has(reference)) return false;
     this.events.add(reference);
     return true;
+  }
+  async createOrder(o: Omit<TicketOrder, "id" | "createdAt" | "status">) {
+    const order: TicketOrder = { ...o, id: `ord_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`, status: "pending", createdAt: new Date().toISOString() };
+    this.orders.set(order.id, order);
+    return order;
+  }
+  async getOrder(id: string) {
+    return this.orders.get(id) ?? null;
+  }
+  async fulfilOrder(id: string, paidAt: string, reference: string) {
+    const o = this.orders.get(id);
+    if (!o) throw new Error("NOT_FOUND");
+    if (o.status === "paid") return this.entries.filter((e) => e.orderId === id);
+    this.orders.set(id, { ...o, status: "paid", paidAt, paymentReference: reference });
+    let next = (await this.countEntries(o.drawSlug)) + 1;
+    const created: Entry[] = [];
+    for (let i = 0; i < o.quantity; i++) {
+      created.push({ drawSlug: o.drawSlug, ticketNumber: next++, memberId: o.memberId, orderId: id, source: "paid", createdAt: paidAt });
+    }
+    this.entries.push(...created);
+    return created;
+  }
+  async failOrder(id: string) {
+    const o = this.orders.get(id);
+    if (o && o.status === "pending") this.orders.set(id, { ...o, status: "failed" });
+  }
+  async countEntries(drawSlug: string) {
+    return this.entries.filter((e) => e.drawSlug === drawSlug).length;
+  }
+  async listEntries(f: { memberId?: string; drawSlug?: string; orderId?: string }) {
+    return this.entries.filter(
+      (e) => (!f.memberId || e.memberId === f.memberId) && (!f.drawSlug || e.drawSlug === f.drawSlug) && (!f.orderId || e.orderId === f.orderId),
+    );
   }
 }
 

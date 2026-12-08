@@ -16,6 +16,12 @@ Nobody can be charged until every item below is done and `PAYMENTS_MODE=live` + 
 ## Legal
 - [ ] Membership Terms, Privacy Policy and Cookie Policy reviewed by a solicitor (Consumer Rights Act 2015, Consumer Contracts Regulations 2013, DMCC Act 2024 subscription rules, UK GDPR).
 - [ ] Prize draws: Gambling Act 2005 free-entry route, CAP Code; then `DRAWS_ENABLED` + `DRAWS_LEGAL_APPROVED`.
+- [ ] Draw terms (`/legal/draw-terms`) reviewed by a solicitor, incl. the prize competitions code of practice (DMCC Act 2024), skill question wording, postal entry handling and independent random winner selection.
+- [ ] Accountant confirms VAT on paid draw tickets (site charges £5.00 + 20% VAT = £6.00; change `TICKET_NET_PENCE` / `TICKET_VAT_RATE` in `packages/core/src/draws.ts` only).
+- [ ] Payment processor confirms it accepts prize draw ticket sales (some treat them as restricted).
+- [ ] Database reserves entries when an order is created so the maximum can't be exceeded by simultaneous checkouts (see TODO in `buyTickets`).
+- [ ] Real draws added to `REAL_DRAWS` (or the database) only once the prize is secured; example draws never show outside test mode.
+- [ ] Process for logging postal entries (same ticket sequence) and an auditable record of the winner selection.
 
 ## Product
 - [ ] Benefits supplier contracted (Spendstream chosen), so the benefits sold exist. Confirm which retailers are in our catalogue and that we may name them; logos only with written permission. Then set `SHOW_PARTNER_BRANDS` + `SUPPLIER_CONTRACT_SIGNED`.

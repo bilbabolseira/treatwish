@@ -2,10 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { DEFAULT_PLAN, TERMS_VERSION, hasAccess, logInSchema, signUpSchema } from "@treatwish/core";
+import { DEFAULT_PLAN, TERMS_VERSION, checkTicketPurchase, formatGBP, hasAccess, logInSchema, signUpSchema } from "@treatwish/core";
+import { drawsOpen, findDraw } from "@/content/draws";
 import { siteUrl } from "../config";
 import { currentMember, endSession, getDummyHash, hashPassword, startSession, verifyPassword } from "./auth";
-import { getProvider, getSandbox, handlePaymentEvents } from "./payments";
+import { getProvider, getSandbox, handleOrderEvents, handlePaymentEvents } from "./payments";
 import { EmailTakenError, getStore } from "./store";
 
 /** values: what the person typed (never passwords), so the form can refill after an error. */
@@ -82,6 +83,35 @@ export async function cancelMembership() {
   redirect("/account?cancelled=1");
 }
 
+/** Prize draw tickets: checks the draw, the person's limit and the skill answer, then sends them to the payment page. */
+export async function buyTickets(_: FormState, f: FormData): Promise<FormState> {
+  const slug = str(f, "draw");
+  const d = drawsOpen ? findDraw(slug) : null;
+  if (!d) return { error: "This draw isn’t available." };
+  const values = { quantity: str(f, "quantity"), answer: str(f, "answer") };
+  const m = await currentMember();
+  if (!m) redirect(`/login?next=/rewards/${slug}`);
+  if (!values.answer) return { error: "Please answer the question to enter.", field: "answer", values };
+  if (f.get("confirm") !== "yes") return { error: "Please confirm you’re eligible and accept the draw terms.", field: "confirm", values };
+  const store = getStore();
+  // TODO(database): reserve entries when the order is created so two checkouts can't pass the cap together.
+  const sold = await store.countEntries(slug);
+  const holds = (await store.listEntries({ memberId: m.id, drawSlug: slug })).length;
+  const qty = Number(values.quantity);
+  const check = checkTicketPurchase(d, qty, sold, holds, values.answer);
+  if (!check.ok) return { error: check.error, field: check.error.includes("answer") ? "answer" : "quantity", values };
+  const order = await store.createOrder({ memberId: m.id, drawSlug: slug, quantity: qty, amountPence: check.totalPence });
+  const { redirectUrl } = await getProvider().startOneOffCheckout({
+    memberId: m.id,
+    email: m.email,
+    orderId: order.id,
+    amountPence: check.totalPence,
+    description: `${qty} ticket${qty === 1 ? "" : "s"} · ${d.title} (${formatGBP(d.ticketPricePence)} each, VAT included)`,
+    returnUrl: `${siteUrl}/rewards/${slug}/confirmed?order=${order.id}`,
+  });
+  redirect(redirectUrl);
+}
+
 /* ---------- Test mode only: the sandbox processor's payment page and tools ---------- */
 
 export async function sandboxPay(f: FormData) {
@@ -89,6 +119,13 @@ export async function sandboxPay(f: FormData) {
   if (!sandbox) redirect("/");
   const id = str(f, "checkoutId");
   const outcome = str(f, "outcome") === "decline" ? "decline" : "succeed";
+  if (sandbox.getOrderCheckout(id)) {
+    const { events, returnUrl, orderId } = sandbox.completeOrder(id, outcome);
+    await handleOrderEvents(events);
+    const order = await getStore().getOrder(orderId);
+    const back = new URL(returnUrl);
+    redirect(outcome === "decline" ? `/rewards/${order?.drawSlug ?? ""}?declined=1` : back.pathname + back.search);
+  }
   const { events, returnUrl } = sandbox.complete(id, outcome);
   await handlePaymentEvents(events);
   redirect(outcome === "decline" ? "/join/checkout?declined=1" : new URL(returnUrl).pathname);

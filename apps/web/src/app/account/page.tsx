@@ -6,6 +6,8 @@ import { cancelMembership, logOut, sandboxRenew } from "@/lib/server/actions";
 import { currentMember } from "@/lib/server/auth";
 import { getStore } from "@/lib/server/store";
 import { testMode } from "@/lib/config";
+import { findDraw } from "@/content/draws";
+import { ticketRanges } from "@/lib/tickets";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false } };
 
@@ -26,6 +28,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const { cancelled, confirm } = await searchParams;
   const ms = m.membership;
   const invoices = await getStore().listInvoices(m.id);
+  const entries = await getStore().listEntries({ memberId: m.id });
+  const bySlug = new Map<string, typeof entries>();
+  for (const e of entries) bySlug.set(e.drawSlug, [...(bySlug.get(e.drawSlug) ?? []), e]);
+  const byDraw = [...bySlug].map(([slug, list]) => ({ slug, draw: findDraw(slug), list }));
   const access = hasAccess(ms);
   const ending = ms.cancelAtPeriodEnd || ms.status === "cancelled";
   const s = STATUS[ms.status];
@@ -95,6 +101,25 @@ export default async function Account({ searchParams }: { searchParams: Promise<
             <Link href="/app" className="btn btn-ghost mt-5 min-h-11 px-5 text-sm">Get the app</Link>
           </article>
         </div>
+
+        <article id="tickets" className="rounded-panel bg-panel p-7">
+          <h2 className="text-2xl">My tickets</h2>
+          {byDraw.length === 0 ? (
+            <p className="mt-3 text-muted">No draw entries yet. <Link href="/rewards">See the prizes</Link></p>
+          ) : (
+            <ul className="mt-4 grid gap-3">
+              {byDraw.map(({ slug, draw, list }) => (
+                <li key={slug} className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-soft px-5 py-4">
+                  <div>
+                    <Link href={`/rewards/${slug}`} className="font-semibold">{draw?.title ?? slug}</Link>
+                    <p className="text-sm text-muted">{list.length} {list.length === 1 ? "entry" : "entries"}{draw ? ` · closes ${date(draw.closesAt)}` : ""}</p>
+                  </div>
+                  <p className="font-serif text-lg font-bold text-accent">{ticketRanges(list.map((e) => e.ticketNumber))}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
 
         <article className="rounded-panel bg-panel p-7">
           <h2 className="text-2xl">Payments</h2>

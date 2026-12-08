@@ -27,6 +27,11 @@ export type PaymentEvent =
   | { type: "payment.failed"; customerRef?: string; subscriptionId: string; amountPence: Pence; failedAt: string; reason: string; reference: string }
   | { type: "subscription.cancelled"; subscriptionId: string; at: string };
 
+/** One-off payments (prize draw tickets). orderId is our own order reference passed to the processor. */
+export type OrderEvent =
+  | { type: "order.paid"; orderId: string; amountPence: Pence; paidAt: string; reference: string }
+  | { type: "order.failed"; orderId: string; amountPence: Pence; failedAt: string; reason: string; reference: string };
+
 /** Adds calendar months, clamping to the month's last day (31 Jan + 1 month = 28/29 Feb). */
 export function addMonths(iso: string, months = 1): string {
   const d = new Date(iso);

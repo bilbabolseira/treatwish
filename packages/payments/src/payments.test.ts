@@ -31,6 +31,16 @@ describe("sandbox provider", () => {
   });
 });
 
+describe("one-off orders", () => {
+  it("pays or declines once", async () => {
+    const p = new SandboxProvider();
+    const { checkoutId } = await p.startOneOffCheckout({ memberId: "m1", email: "a@b.co.uk", orderId: "o1", amountPence: 1800, description: "3 tickets", returnUrl: "/x" });
+    const r = p.completeOrder(checkoutId, "succeed");
+    expect(r.events[0]).toMatchObject({ type: "order.paid", orderId: "o1", amountPence: 1800 });
+    expect(p.completeOrder(checkoutId, "succeed").events).toEqual([]);
+  });
+});
+
 describe("createProvider", () => {
   it("refuses live mode until an approved adapter exists", () => {
     expect(() => createProvider("live", "cashflows")).toThrow(PaymentsNotConfiguredError);

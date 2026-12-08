@@ -1,5 +1,5 @@
 import "server-only";
-import { applyPaymentEvent, type PaymentEvent } from "@treatwish/core";
+import { applyPaymentEvent, type OrderEvent, type PaymentEvent } from "@treatwish/core";
 import { createProvider, SandboxProvider, type PaymentProvider } from "@treatwish/payments";
 import { flags } from "../config";
 import { getStore } from "./store";
@@ -38,5 +38,28 @@ export async function handlePaymentEvents(events: PaymentEvent[]) {
         description: "treatwish. Membership, monthly",
       });
     }
+  }
+}
+
+/** Applies one-off payment events (prize draw tickets). Safe to call twice. */
+export async function handleOrderEvents(events: OrderEvent[]) {
+  const store = getStore();
+  for (const e of events) {
+    if (!(await store.markEventProcessed(e.reference))) continue;
+    const order = await store.getOrder(e.orderId);
+    if (!order) {
+      console.error("[payments] event for unknown order", e.type, e.orderId);
+      continue;
+    }
+    if (e.type === "order.paid") await store.fulfilOrder(e.orderId, e.paidAt, e.reference);
+    else await store.failOrder(e.orderId);
+    await store.addInvoice({
+      reference: e.reference,
+      memberId: order.memberId,
+      date: e.type === "order.paid" ? e.paidAt : e.failedAt,
+      amountPence: e.amountPence,
+      status: e.type === "order.paid" ? "paid" : "failed",
+      description: `Prize draw tickets ×${order.quantity}`,
+    });
   }
 }

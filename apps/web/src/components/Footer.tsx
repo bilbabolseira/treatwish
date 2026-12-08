@@ -6,7 +6,7 @@ import { LogoLink } from "./Logo";
 const columns = [
   { title: "The club", links: [["How it works", "/how-it-works"], ["Benefits", "/benefits"], ["Membership", "/membership"], ["Rewards", "/rewards"], ["The app", "/app"]] },
   { title: "Company", links: [["About us", "/about"], ["Contact", "/contact"], ["FAQs", "/faq"], ["My account", "/account"]] },
-  { title: "Legal", links: [["Membership Terms", "/legal/terms"], ["Privacy Policy", "/legal/privacy"], ["Cookie Policy", "/legal/cookies"]] },
+  { title: "Legal", links: [["Membership Terms", "/legal/terms"], ["Prize Draw Terms", "/legal/draw-terms"], ["Privacy Policy", "/legal/privacy"], ["Cookie Policy", "/legal/cookies"]] },
 ] as const;
 
 export function Footer() {
@@ -35,7 +35,7 @@ export function Footer() {
         <div className="grid gap-3 border-t border-line pt-6 md:col-span-2">
           {testMode && (
             <p>
-              This site is running in test mode: payments use a test processor and no money is taken. Prize draws are not open.
+              This site is running in test mode: payments use a test processor and no money is taken. Draws shown are examples for testing; no real draw is open.
             </p>
           )}
           <p>

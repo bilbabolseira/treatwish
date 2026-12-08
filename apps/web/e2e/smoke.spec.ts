@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/how-it-works", "/benefits", "/membership", "/rewards", "/faq", "/about", "/contact", "/join", "/login", "/app", "/legal/terms", "/legal/privacy", "/legal/cookies"];
+const PAGES = ["/", "/how-it-works", "/benefits", "/membership", "/rewards", "/faq", "/about", "/contact", "/join", "/login", "/app", "/legal/terms", "/legal/draw-terms", "/legal/privacy", "/legal/cookies"];
 
 for (const path of PAGES) {
   test(`${path} renders without horizontal scroll`, async ({ page }) => {
@@ -92,4 +92,72 @@ test("sign-up refuses under-18s and duplicate emails; log in works", async ({ pa
   await page.fill("#password", "a long test password");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/account/);
+});
+
+test("buy prize draw tickets in test mode, then hit the per-person limit", async ({ page }) => {
+  await page.goto("/rewards");
+  await page.getByRole("link", { name: "Sunrise balloon flight for two" }).click();
+  await expect(page.getByText("£6.00 per ticket, VAT included")).toBeVisible();
+  await signUp(page, unique());
+  await page.goto("/rewards/example-balloon-flight");
+
+  await page.locator("[data-qty='3']").click();
+  await expect(page.locator("[data-total]")).toHaveText("£18.00");
+  await page.getByRole("button", { name: "One more ticket" }).click();
+  await expect(page.locator("[data-total]")).toHaveText("£24.00");
+  await page.getByRole("button", { name: "One fewer ticket" }).click();
+
+  // Wrong answer is refused before payment.
+  await page.getByLabel("Green").check();
+  await page.check("input[name=confirm]");
+  await page.getByRole("button", { name: /Buy 3 tickets · £18.00/ }).click();
+  await expect(page.getByText("That answer isn’t right")).toBeVisible();
+
+  await page.getByLabel("Blue").check();
+  await page.check("input[name=confirm]");
+  await page.getByRole("button", { name: /Buy 3 tickets/ }).click();
+  await expect(page).toHaveURL(/\/sandbox\/pay\//);
+  await expect(page.getByText("£18.00")).toBeVisible();
+  await page.getByRole("button", { name: /Pay with test card/ }).click();
+  await expect(page.getByRole("heading", { name: /You’re in the draw, Ana/ })).toBeVisible();
+  await expect(page.locator("[data-ticket-numbers]")).toContainText("#");
+
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "My tickets" })).toBeVisible();
+  await expect(page.getByText("3 entries")).toBeVisible();
+  await expect(page.getByText("Prize draw tickets ×3")).toBeVisible();
+
+  // Declined payment: no tickets added.
+  await page.goto("/rewards/example-balloon-flight");
+  await page.locator("[data-qty='10']").click();
+  await page.getByLabel("Blue").check();
+  await page.check("input[name=confirm]");
+  await page.getByRole("button", { name: /Buy 10 tickets/ }).click();
+  await page.getByRole("button", { name: /Simulate a declined card/ }).click();
+  await expect(page.getByText("Your payment didn’t go through")).toBeVisible();
+  await expect(page.getByText("you already hold 3")).toBeVisible();
+
+  // Fill up to the limit of 25: 10 + 10 + 2.
+  for (const n of [10, 10, 2]) {
+    await page.goto("/rewards/example-balloon-flight");
+    if (n === 2) {
+      await page.locator("[data-qty='1']").click();
+      await page.getByRole("button", { name: "One more ticket" }).click();
+    } else await page.locator(`[data-qty='${n}']`).click();
+    await page.getByLabel("Blue").check();
+    await page.check("input[name=confirm]");
+    await page.getByRole("button", { name: new RegExp(`Buy ${n} tickets`) }).click();
+    await page.getByRole("button", { name: /Pay with test card/ }).click();
+    await expect(page.getByRole("heading", { name: /You’re in the draw/ })).toBeVisible();
+  }
+  await page.goto("/rewards/example-balloon-flight");
+  await expect(page.getByText("the maximum of 25 per person")).toBeVisible();
+});
+
+test("draw page shows the free postal entry route", async ({ page }) => {
+  await page.goto("/rewards/example-villa-week");
+  await expect(page.getByRole("heading", { name: "Enter for free by post" })).toBeVisible();
+  await expect(page.getByText("exactly the same chance of winning")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

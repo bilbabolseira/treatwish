@@ -11,14 +11,22 @@ export default async function SandboxPay({ params }: { params: Promise<{ id: str
   const sandbox = getSandbox();
   const { id } = await params;
   const c = sandbox?.getCheckout(id);
-  if (!sandbox || !c) notFound();
+  const o = sandbox?.getOrderCheckout(id);
+  if (!sandbox || (!c && !o)) notFound();
   return (
     <section className="band bg-[#EEF0F3] text-[#1d2330]">
       <div className="wrap grid max-w-[520px] gap-5">
         <p className="rounded-[10px] bg-[#1d2330] px-4 py-2 text-center text-sm font-semibold text-white">TEST PAYMENT PAGE · no real money moves</p>
         <div className="rounded-[16px] bg-white p-7 shadow-sm">
           <p className="text-sm text-[#5b6475]">Paying TREATWISH LTD</p>
-          <p className="mt-1 text-3xl font-bold">{formatGBP(c.plan.pricePence)}<span className="text-base font-medium"> / month</span></p>
+          {c ? (
+            <p className="mt-1 text-3xl font-bold">{formatGBP(c.plan.pricePence)}<span className="text-base font-medium"> / month</span></p>
+          ) : (
+            <>
+              <p className="mt-1 text-3xl font-bold">{formatGBP(o!.amountPence)}</p>
+              <p className="mt-1 text-sm">{o!.description}</p>
+            </>
+          )}
           <p className="mt-4 text-sm text-[#5b6475]">
             On the live site this is the payment provider’s own secure page, where the member enters their card. Here you choose what the
             provider answers.

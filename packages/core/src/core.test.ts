@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  TICKET_PRICE_PENCE, checkTicketPurchase, drawState, ticketGrossPence, ticketsAvailableTo, worstOdds, type Draw,
   DEFAULT_PLAN, EMPTY_MEMBERSHIP, addMonths, ageOn, applyPaymentEvent, formatGBP, hasAccess, parseFlags, signUpSchema, splitVat,
 } from "./index";
 
@@ -70,5 +71,35 @@ describe("membership", () => {
     const m = { ...EMPTY_MEMBERSHIP, status: "cancelled" as const, currentPeriodEnd: "2027-01-07T00:00:00.000Z" };
     expect(hasAccess(m, new Date("2027-01-01"))).toBe(true);
     expect(hasAccess(m, new Date("2027-01-08"))).toBe(false);
+  });
+});
+
+describe("draws", () => {
+  const d: Draw = {
+    slug: "car", title: "Car", summary: "", details: [], photo: "prizeCar", ticketPricePence: TICKET_PRICE_PENCE,
+    maxEntries: 100, maxPerPerson: 10, opensAt: "2026-12-01T00:00:00Z", closesAt: "2027-01-01T00:00:00Z",
+    question: { question: "2+2?", options: ["3", "4"], answer: "4" }, example: true,
+  };
+  const now = new Date("2026-12-10T00:00:00Z");
+  it("prices tickets at £5 + 20% VAT = £6.00", () => {
+    expect(ticketGrossPence(500, 0.2)).toBe(600);
+    expect(TICKET_PRICE_PENCE).toBe(600);
+  });
+  it("knows when a draw is open, sold out or closed", () => {
+    expect(drawState(d, 0, now)).toBe("open");
+    expect(drawState(d, 100, now)).toBe("sold_out");
+    expect(drawState(d, 0, new Date("2027-01-01T00:00:00Z"))).toBe("closed");
+    expect(drawState(d, 0, new Date("2026-11-30T00:00:00Z"))).toBe("upcoming");
+  });
+  it("enforces per-person and total limits and the question", () => {
+    expect(ticketsAvailableTo(d, 95, 0)).toBe(5);
+    expect(ticketsAvailableTo(d, 0, 8)).toBe(2);
+    expect(checkTicketPurchase(d, 3, 0, 0, "4", now)).toEqual({ ok: true, totalPence: 1800 });
+    expect(checkTicketPurchase(d, 3, 0, 8, "4", now).ok).toBe(false);
+    expect(checkTicketPurchase(d, 1, 0, 0, "3", now).ok).toBe(false);
+    expect(checkTicketPurchase(d, 0, 0, 0, "4", now).ok).toBe(false);
+  });
+  it("states odds against the maximum entries", () => {
+    expect(worstOdds({ ...d, maxEntries: 20000 }, 5)).toBe("5 in 20,000");
   });
 });

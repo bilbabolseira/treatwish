@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {testMode && (
           <p className="bg-charcoal px-4 py-2 text-center text-[13px] font-medium text-cream">
-            Test mode: no real payments are taken and no prize draws are open.
+            Test mode: no real payments are taken and the draws shown are examples.
           </p>
         )}
         <Header signedIn={signedIn} />

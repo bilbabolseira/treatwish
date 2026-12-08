@@ -1,10 +1,22 @@
-import { addMonths, type PaymentEvent, type Plan } from "@treatwish/core";
-import type { CheckoutRequest, PaymentProvider } from "./types";
+import { addMonths, type OrderEvent, type PaymentEvent, type Plan } from "@treatwish/core";
+import type { CheckoutRequest, OneOffCheckoutRequest, PaymentProvider } from "./types";
 
 export type SandboxOutcome = "succeed" | "decline";
 
+interface SandboxOrderCheckout {
+  id: string;
+  kind: "order";
+  memberId: string;
+  orderId: string;
+  amountPence: number;
+  description: string;
+  returnUrl: string;
+  completed: boolean;
+}
+
 interface SandboxCheckout {
   id: string;
+  kind?: "subscription";
   memberId: string;
   plan: Plan;
   returnUrl: string;
@@ -32,6 +44,7 @@ export class SandboxProvider implements PaymentProvider {
   readonly live = false;
   private checkouts = new Map<string, SandboxCheckout>();
   private subs = new Map<string, SandboxSubscription>();
+  private orders = new Map<string, SandboxOrderCheckout>();
 
   constructor(private readonly payPagePath = "/sandbox/pay") {}
 
@@ -44,6 +57,30 @@ export class SandboxProvider implements PaymentProvider {
   getCheckout(id: string) {
     const c = this.checkouts.get(id);
     return c ? { ...c } : null;
+  }
+
+  async startOneOffCheckout(req: OneOffCheckoutRequest) {
+    const id = rid("cs");
+    this.orders.set(id, { id, kind: "order", memberId: req.memberId, orderId: req.orderId, amountPence: req.amountPence, description: req.description, returnUrl: req.returnUrl, completed: false });
+    return { checkoutId: id, redirectUrl: `${this.payPagePath}/${id}` };
+  }
+
+  getOrderCheckout(id: string) {
+    const c = this.orders.get(id);
+    return c ? { ...c } : null;
+  }
+
+  completeOrder(checkoutId: string, outcome: SandboxOutcome, now = new Date()): { events: OrderEvent[]; returnUrl: string; orderId: string } {
+    const c = this.orders.get(checkoutId);
+    if (!c) throw new Error("Unknown checkout");
+    if (c.completed) return { events: [], returnUrl: c.returnUrl, orderId: c.orderId };
+    c.completed = true;
+    const at = now.toISOString();
+    const events: OrderEvent[] =
+      outcome === "decline"
+        ? [{ type: "order.failed", orderId: c.orderId, amountPence: c.amountPence, failedAt: at, reason: "Card declined (test)", reference: rid("pay") }]
+        : [{ type: "order.paid", orderId: c.orderId, amountPence: c.amountPence, paidAt: at, reference: rid("pay") }];
+    return { events, returnUrl: c.returnUrl, orderId: c.orderId };
   }
 
   /** Called by the test payment page. Returns the events a real processor would send by webhook. */
@@ -85,7 +122,7 @@ export class SandboxProvider implements PaymentProvider {
     if (s) s.cancelled = true;
   }
 
-  async parseWebhook(): Promise<PaymentEvent[]> {
+  async parseWebhook(): Promise<(PaymentEvent | OrderEvent)[]> {
     throw new Error("The sandbox delivers events directly, not by webhook.");
   }
 }
